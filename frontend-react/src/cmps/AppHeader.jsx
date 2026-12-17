@@ -26,6 +26,7 @@ export function AppHeader() {
 				</NavLink>
 				<NavLink to="about">About</NavLink>
 				<NavLink to="car">Cars</NavLink>
+				<NavLink to="story">Stories</NavLink>
 				<NavLink to="chat">Chat</NavLink>
 				<NavLink to="review">Review</NavLink>
 

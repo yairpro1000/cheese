@@ -45,6 +45,7 @@ function getLoginToken(user) {
 	const userInfo = { 
         _id: user._id, 
         fullname: user.fullname, 
+		imgUrl: user.imgUrl,
         score: user.score,
         isAdmin: user.isAdmin,
     }

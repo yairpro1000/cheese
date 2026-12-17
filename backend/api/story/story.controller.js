@@ -31,11 +31,12 @@ export async function getStoryById(req, res) {
 export async function addStory(req, res) {
     const { loggedinUser, body } = req
     const story = {
-        vendor: body.vendor,
-        speed: body.speed
+        txt: body.txt,
+        imgUrl: body.imgUrl
     }
     try {
-        story.owner = loggedinUser
+        story.by = loggedinUser
+        console.log('From story.controller:', loggedinUser)
         const addedStory = await storyService.add(story)
         res.json(addedStory)
     } catch (err) {

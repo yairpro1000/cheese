@@ -4,12 +4,14 @@ import { carReducer } from './reducers/car.reducer'
 import { userReducer } from './reducers/user.reducer'
 import { reviewReducer } from './reducers/review.reducer'
 import { systemReducer } from './reducers/system.reducer'
+import { storyReducer } from './reducers/story.reducer'
 
 const rootReducer = combineReducers({
     carModule: carReducer,
     userModule: userReducer,
     systemModule: systemReducer,
     reviewModule: reviewReducer,
+    storyModule: storyReducer,
 })
 
 
