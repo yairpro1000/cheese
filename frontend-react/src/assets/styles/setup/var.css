@@ -14,4 +14,20 @@
 
   --success: rgb(41, 189, 73);
   --error: rgb(216, 59, 59);
+
+
+  /* Cheese colors */
+--clr-bg: #ffffff;
+--clr-text: #000000;
+--clr-text-secondary: #737373;
+--clr-border: #dbdbdb;
+--clr-hover: #f2f2f2;
+--clr-link: #0095f6;
+--clr-like: #ff3040;
+
+/* Layout */
+--sidebar-width: 72px;
+--sidebar-expanded-width: 245px;
+--feed-width: 470px;
+--suggestions-width: 320px;
 }

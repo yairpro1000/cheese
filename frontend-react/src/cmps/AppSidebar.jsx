@@ -1,0 +1,108 @@
+import { useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import { useNavigate } from 'react-router'
+import { useSelector } from 'react-redux'
+
+import { logout } from '../store/actions/user.actions'
+import { showErrorMsg, showSuccessMsg } from '../services/event-bus.service'
+
+import cheeseLogo from '../assets/imgs/cheese-logo.png'
+import {
+    House,
+    Clapperboard,
+    Send,
+    Search,
+    Heart,
+    Plus,
+    LogOut,
+    LogIn,
+    // Camera
+} from 'lucide-react'
+
+export function AppSidebar() {
+    const user = useSelector(state => state.userModule.user)
+    const navigate = useNavigate()
+    const [isExpanded, setIsExpanded] = useState(false)
+
+    function onCollapse() {
+        setIsExpanded(false)
+        document.activeElement?.blur()
+    }
+
+    async function onLogout() {
+        try {
+            await logout()
+            navigate('/')
+            showSuccessMsg('Bye now')
+        } catch (err) {
+            showErrorMsg('Cannot logout')
+        }
+    }
+
+    return (
+        <aside
+            className={`app-sidebar ${isExpanded ? 'is-expanded' : ''}`}
+            onMouseEnter={() => setIsExpanded(true)}
+            onMouseLeave={() => setIsExpanded(false)}
+            onClick={onCollapse}
+        >
+            <Link to="/" className="logo" aria-label="Cheese">
+                <img src={cheeseLogo} alt="" />
+                <span>Cheese</span>
+            </Link>
+
+            <nav className="sidebar-nav">
+                <NavLink to="/" className="home-btn">
+                    <House />
+                    <span>Home</span>
+                </NavLink>
+
+                <button className="reels-btn" disabled>
+                    <Clapperboard />
+                    <span>Reels</span>
+                </button>
+
+                <NavLink to="/chat" className="messages-btn">
+                    <Send />
+                    <span>Messages</span>
+                </NavLink>
+
+                <button className="search-btn" disabled>
+                    <Search />
+                    <span>Search</span>
+                </button>
+
+                <button className="notifications-btn" disabled>
+                    <Heart />
+                    <span>Notifications</span>
+                </button>
+
+                <button className="create-btn" disabled>
+                    <Plus />
+                    <span>Create</span>
+                </button>
+
+                {user && (
+                    <NavLink to={`/user/${user._id}`} className="profile-btn">
+                        <img src={user.imgUrl} alt="" />
+                        <span>Profile</span>
+                    </NavLink>
+                )}
+            </nav>
+
+            <div className="sidebar-bottom">
+                {user ? (
+                    <button onClick={onLogout}>
+                        <LogOut />
+                        <span>Logout</span>
+                    </button>
+                ) : (
+                    <NavLink to="/auth/login">
+                        <LogIn />
+                        <span>Login</span>
+                    </NavLink>
+                )}
+            </div>
+        </aside>
+    )
+}

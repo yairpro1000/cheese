@@ -15,8 +15,9 @@
 @import "cmps/LoginSignup";
 @import "cmps/Chat";
 
-@import "cmps/AppHeader";
-@import "cmps/AppFooter";
+/* @import "cmps/AppHeader"; */
+/* @import "cmps/AppFooter"; */
+@import "cmps/AppSidebar";
 @import "cmps/UserMsg";
 
 @import "cmps/car/CarIndex";
@@ -27,3 +28,6 @@
 @import "cmps/review/ReviewEdit";
 @import "cmps/review/ReviewList";
 @import "cmps/review/ReviewPreview";
+
+@import "cmps/story/StoryIndex";
+@import "cmps/story/StoryPreview";
