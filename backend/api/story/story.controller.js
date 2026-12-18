@@ -103,3 +103,43 @@ export async function removeStoryMsg(req, res) {
         res.status(400).send({ err: 'Failed to remove story msg' })
     }
 }
+
+export async function addStoryLike(req, res) {
+    const { loggedinUser } = req
+    const storyId = req.params.id
+
+    if (!loggedinUser?._id) {
+        return res.status(401).send('Not authenticated')
+    }
+
+    try {
+        const story = await storyService.addStoryLike(storyId, loggedinUser)
+
+        if (!story) return res.status(404).send('Story not found')
+
+        res.json(story)
+    } catch (err) {
+        logger.error('Failed to like story', err)
+        res.status(500).send('Failed to like story')
+    }
+}
+
+export async function removeStoryLike(req, res) {
+    const { loggedinUser } = req
+    const storyId = req.params.id
+
+    if (!loggedinUser?._id) {
+        return res.status(401).send('Not authenticated')
+    }
+
+    try {
+        const story = await storyService.removeStoryLike(storyId, loggedinUser._id)
+
+        if (!story) return res.status(404).send('Story not found')
+
+        res.json(story)
+    } catch (err) {
+        logger.error('Failed to unlike story', err)
+        res.status(500).send('Failed to unlike story')
+    }
+}

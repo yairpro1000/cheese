@@ -16,10 +16,10 @@ export function StoryList({ stories, onRemoveStory, onUpdateStory }) {
             {stories.map(story =>
                 <li key={story._id}>
                     <StoryPreview story={story}/>
-                    {shouldShowActionBtns(story) && <div className="actions">
+                    {/* {shouldShowActionBtns(story) && <div className="actions">
                         <button onClick={() => onUpdateStory(story)}>Edit</button>
                         <button onClick={() => onRemoveStory(story._id)}>x</button>
-                    </div>}
+                    </div>} */}
                 </li>)
             }
         </ul>

@@ -17,6 +17,7 @@ export function StoryIndex() {
 
     useEffect(() => {
         loadStories(filterBy)
+         .catch(() => showErrorMsg('Cannot load stories'))
     }, [filterBy])
 
     async function onRemoveStory(storyId) {
@@ -55,11 +56,11 @@ export function StoryIndex() {
 
     return (
         <section className="story-index">
-            <header>
+            {/* <header>
                 <h2>Stories</h2>
                 {userService.getLoggedinUser() && <button onClick={onAddStory}>Add a Story</button>}
             </header>
-            <StoryFilter filterBy={filterBy} setFilterBy={setFilterBy} />
+            <StoryFilter filterBy={filterBy} setFilterBy={setFilterBy} /> */}
             <StoryList 
                 stories={stories}
                 onRemoveStory={onRemoveStory} 

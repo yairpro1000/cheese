@@ -1,0 +1,22 @@
+.story-index {
+    display: grid;
+    grid-template-columns: minmax(0, var(--feed-width))
+                           var(--suggestions-width);
+    justify-content: center;
+    align-items: start;
+    gap: 64px;
+
+    padding: 32px 16px;
+
+    @media (width < 1160px) {
+        grid-template-columns: minmax(0, var(--feed-width));
+
+        .user-suggestions {
+            display: none;
+        }
+    }
+
+    @media (width < 502px) {
+        padding-inline: 0;
+    }
+}

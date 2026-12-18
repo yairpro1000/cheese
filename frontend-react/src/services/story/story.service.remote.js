@@ -5,7 +5,9 @@ export const storyService = {
     getById,
     save,
     remove,
-    addStoryMsg
+    addStoryMsg,
+    addStoryLike,
+    removeStoryLike
 }
 
 async function query(filterBy = { txt: '', minSpeed: 0 }) {
@@ -32,4 +34,12 @@ async function save(story) {
 async function addStoryMsg(storyId, txt) {
     const savedMsg = await httpService.post(`story/${storyId}/msg`, {txt})
     return savedMsg
+}
+
+function addStoryLike(storyId) {
+    return httpService.put(`story/${storyId}/like`)
+}
+
+function removeStoryLike(storyId) {
+    return httpService.delete(`story/${storyId}/like`)
 }

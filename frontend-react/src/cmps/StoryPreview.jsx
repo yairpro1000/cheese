@@ -1,13 +1,70 @@
+import { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
+import { Ellipsis } from 'lucide-react'
+import { StoryActions } from './StoryActions'
+import { StoryComments } from './StoryComments'
+import { StoryCarousel } from './StoryCarousel'
+import { addStoryLike, removeStoryLike } from '../store/actions/story.actions'
+import { showErrorMsg } from '../services/event-bus.service'
 
 export function StoryPreview({ story }) {
-    return <article className="story-preview">
-        <header>
-            <Link to={`/story/${story._id}`}>{story.txt}</Link>
-        </header>
+    const { by, txt } = story
+    const user = useSelector(state => state.userModule.user)
+    const [isSavingLike, setIsSavingLike] = useState(false)
 
-        <img src={story.imgUrl} alt={story.by.fullname} />
-        {story.by && <p>By: <span>{story.by.fullname}</span></p>}
-        
-    </article>
+    const isLiked = !!user && story.likedBy?.some(
+        userWhoLiked => userWhoLiked._id === user._id
+    )
+
+    async function onToggleLike() {
+        if (!user) return showErrorMsg('Please log in to like a post')
+        if (isSavingLike) return
+
+        try {
+            setIsSavingLike(true)
+
+            if (isLiked) await removeStoryLike(story._id) 
+            else await addStoryLike(story._id)   
+        }
+        catch (err) {
+            showErrorMsg('Cannot update like')
+        }
+        finally {
+            setIsSavingLike(false)
+        }
+    }
+
+    return (
+        <article className="story-preview">
+
+            <header className="story-header">
+                <Link to={`/user/${by._id}`} className="story-author">
+                    <img src={by.imgUrl} alt={by.fullname} />
+                    <span>{by.username || by.fullname}</span>
+                </Link>
+
+                <button className="more-btn" aria-label="More options">
+                    <Ellipsis />
+                </button>
+            </header>
+
+            <StoryCarousel story={story} />
+
+            <StoryActions 
+            story={story} 
+            isLiked={isLiked}
+            onToggleLike={onToggleLike}
+            />
+
+            <section className="story-caption">
+                <Link to={`/user/${by._id}`}>
+                    {by.username || by.fullname}
+                </Link>
+                <span>{txt}</span>
+            </section>
+            <StoryComments story={story} />
+
+        </article>
+    )
 }

@@ -1,0 +1,51 @@
+.story-actions {
+    margin-top: 12px;
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .bookmark-btn {
+        margin-left: auto;
+    }
+
+    svg {
+        width: 24px;
+        height: 24px;
+        stroke-width: 2;
+    }
+
+    .likes-count {
+        margin-top: 10px;
+        font-weight: 600;
+    }
+
+    .like-btn.liked {
+        color: var(--clr-like);
+
+        svg {
+            fill: currentColor;
+            animation: like-pop 0.3s ease;
+        }
+    }
+
+    @media (width < 502px) {
+        padding-inline: 12px;
+    }
+}
+
+@keyframes like-pop {
+    0% {
+        scale: 1;
+    }
+
+    50% {
+        scale: 1.3;
+    }
+
+    100% {
+        scale: 1;
+    }
+}

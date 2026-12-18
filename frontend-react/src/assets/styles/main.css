@@ -31,3 +31,6 @@
 
 @import "cmps/story/StoryIndex";
 @import "cmps/story/StoryPreview";
+@import "cmps/story/StoryActions";
+@import "cmps/story/StoryComments";
+@import "cmps/story/StoryCarousel";

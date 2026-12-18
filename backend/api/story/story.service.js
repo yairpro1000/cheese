@@ -15,6 +15,8 @@ export const storyService = {
     update,
     addStoryMsg,
     removeStoryMsg,
+    addStoryLike,
+    removeStoryLike,
 }
 
 async function query(filterBy = { txt: '' }) {
@@ -129,6 +131,41 @@ async function removeStoryMsg(storyId, msgId) {
         logger.error(`cannot remove story msg ${storyId}`, err)
         throw err
     }
+}
+
+async function addStoryLike(storyId, user) {
+    const collection = await dbService.getCollection('story')
+
+    const criteria = {
+        _id: ObjectId.createFromHexString(storyId),
+        'likedBy._id': { $ne: user._id }
+    }
+
+    const miniUser = {
+        _id: user._id,
+        fullname: user.fullname,
+        imgUrl: user.imgUrl
+    }
+
+    await collection.updateOne(criteria, {
+        $push: { likedBy: miniUser }
+    })
+
+    return collection.findOne({ _id: criteria._id })
+}
+
+async function removeStoryLike(storyId, userId) {
+    const collection = await dbService.getCollection('story')
+
+    const criteria = {
+        _id: ObjectId.createFromHexString(storyId)
+    }
+
+    await collection.updateOne(criteria, {
+        $pull: { likedBy: { _id: userId } }
+    })
+
+    return collection.findOne(criteria)
 }
 
 function _buildCriteria(filterBy) {

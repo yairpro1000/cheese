@@ -66,6 +66,29 @@ export async function addStoryMsg(storyId, txt) {
     }
 }
 
+export async function addStoryLike(storyId) {
+    try {
+        const story = await storyService.addStoryLike(storyId)
+        store.dispatch(getCmdUpdateStory(story))
+        // return story
+    }
+    catch (err) {
+        console.log('Cannot like story', err)
+        throw err
+    }    
+}
+
+export async function removeStoryLike(storyId) {
+    try {
+        const story = await storyService.removeStoryLike(storyId)
+        store.dispatch(getCmdUpdateStory(story))
+        // return story
+    } catch (err) {
+        console.log('Cannot unlike story', err)
+        throw err
+    }
+}
+
 // Command Creators:
 function getCmdSetStories(stories) {
     return {

@@ -1,0 +1,72 @@
+.story-comments {
+    margin-top: 6px;
+
+    .toggle-comments-btn {
+        color: var(--clr-text-secondary);
+        font-size: inherit;
+        margin-bottom: 6px;
+    }
+
+    .comment-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        p {
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        button {
+            flex-shrink: 0;
+        }
+    }
+
+    .comment-form {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        margin-top: 8px;
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 0;
+            margin: 0;
+
+            border: none;
+            background: transparent;
+            font: inherit;
+
+            &::placeholder {
+                color: var(--clr-text-secondary);
+            }
+        }
+
+        .post-btn {
+            color: var(--clr-link);
+            font-size: inherit;
+            font-weight: 600;
+        }
+
+        svg {
+            color: var(--clr-text-secondary);
+        }
+    }
+
+    @media (width < 502px) {
+        padding-inline: 12px;
+    }
+}
