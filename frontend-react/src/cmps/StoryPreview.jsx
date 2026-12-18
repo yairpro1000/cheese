@@ -17,14 +17,14 @@ export function StoryPreview({ story }) {
         userWhoLiked => userWhoLiked._id === user._id
     )
 
-    async function onToggleLike() {
+    async function onToggleLike(ev, isDoubleClick = false) {
         if (!user) return showErrorMsg('Please log in to like a post')
         if (isSavingLike) return
 
         try {
             setIsSavingLike(true)
 
-            if (isLiked) await removeStoryLike(story._id) 
+            if (isLiked && !isDoubleClick) await removeStoryLike(story._id) 
             else await addStoryLike(story._id)   
         }
         catch (err) {
@@ -49,7 +49,7 @@ export function StoryPreview({ story }) {
                 </button>
             </header>
 
-            <StoryCarousel story={story} />
+            <StoryCarousel story={story} onLike={onToggleLike} />
 
             <StoryActions 
             story={story} 

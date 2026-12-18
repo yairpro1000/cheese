@@ -50,7 +50,7 @@
 
     /* Image */
 
-    .story-img {
+    .story-carousel .swiper-slide img {
         width: 100%;
         height: auto;
         border-radius: 4px;
@@ -76,7 +76,7 @@
             padding-inline: 12px;
         }
 
-        .story-img {
+        .story-carousel .swiper-slide img {
             border-radius: 0;
         }
     }

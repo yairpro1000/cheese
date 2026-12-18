@@ -1,0 +1,45 @@
+.animated-heart {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    z-index: 5;
+
+    width: 120px;
+    height: 120px;
+
+    pointer-events: none;
+    filter: drop-shadow(0 4px 12px rgb(0 0 0 / 20%));
+
+    animation: heart-burst 1s ease-in-out forwards;
+}
+
+@keyframes heart-burst {
+    0% {
+        scale: 0;
+        opacity: 0;
+    }
+    
+    20% {
+        scale: 1.2;
+        opacity: 1;
+        transform: rotate(45deg);
+    }
+
+    35% {
+        scale: 0.9;
+    }
+
+    50%, 85% {
+        scale: 1;
+        opacity: 1;
+        transform: rotate(0deg);
+        
+    }
+
+    85%, 100% {
+        scale: 0.5;
+        opacity: 0;
+        transform: translateY(-1000px);
+    }
+}

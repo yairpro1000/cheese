@@ -34,3 +34,6 @@
 @import "cmps/story/StoryActions";
 @import "cmps/story/StoryComments";
 @import "cmps/story/StoryCarousel";
+
+@import "cmps/AnimatedHeart";
+@import "cmps/Modal";
