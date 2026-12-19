@@ -22,7 +22,7 @@ export function Modal({ children, onClose, className = '', title, style }) {
             style={style}
             aria-label={title}
             onClick={onBackdropClick}
-            onCancel={onClose}
+            onCancel={ev => { ev.preventDefault(); onClose() }}
         >
             <div className="modal-content">
                 <button

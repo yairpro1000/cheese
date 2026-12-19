@@ -68,7 +68,7 @@ export function RootCmp() {
                     <Route path="car/:carId" element={<CarDetails />} />
                     <Route path="story" element={<StoryIndex paused={feedPaused} />} />
                     <Route path="story/:storyId" element={<StoryDetails />} />
-                    <Route path="user/:id" element={<UserDetails />} />
+                    <Route path="user/:id" element={<UserDetails covered={!!backgroundLocation} />} />
                     <Route path="review" element={<ReviewIndex />} />
                     <Route path="chat" element={<ChatApp />} />
                     <Route path="admin" element={<AdminIndex />} />

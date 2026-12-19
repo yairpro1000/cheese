@@ -64,3 +64,10 @@ export async function loadUser(userId) {
         console.log('Cannot load user', err)
     }
 }
+// Merge only the returned session fields. A save and a follow may finish out of order.
+export function patchSession(fields) {
+    const current = store.getState().userModule.user
+    if (!current || current._id !== fields._id) return
+    const user = userService.saveLoggedinUser({ ...current, ...fields })
+    store.dispatch({ type: SET_USER, user })
+}

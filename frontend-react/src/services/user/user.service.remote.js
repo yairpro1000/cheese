@@ -10,8 +10,21 @@ export const userService = {
 	getById,
 	remove,
 	update,
+    editProfile, setFollowing, setSaved,
     getLoggedinUser,
     saveLoggedinUser,
+}
+
+function editProfile(id, fields) {
+    return httpService.put('user/' + id, fields)
+}
+
+function setFollowing(id, follow) {
+    return httpService[follow ? 'put' : 'delete']('user/' + id + '/follow')
+}
+
+function setSaved(id, save) {
+    return httpService[save ? 'put' : 'delete']('user/saved/' + id)
 }
 
 function getUsers() {
