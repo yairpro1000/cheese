@@ -1,22 +1,75 @@
 .story-index {
     display: grid;
-    grid-template-columns: minmax(0, var(--feed-width))
-                           var(--suggestions-width);
+    grid-template-columns: minmax(0, 630px);
     justify-content: center;
     align-items: start;
     gap: 64px;
 
     padding: 32px 16px;
 
-    @media (width < 1160px) {
-        grid-template-columns: minmax(0, var(--feed-width));
-
-        .user-suggestions {
-            display: none;
-        }
-    }
-
     @media (width < 502px) {
         padding-inline: 0;
     }
+}
+
+.story-feed { min-width: 0; }
+.story-feed > section { max-width: var(--feed-width); margin: 0 auto; }
+.following-stories {
+    margin-bottom: 30px;
+    --swiper-navigation-color: #28212d;
+    --swiper-navigation-size: 13px;
+    --swiper-navigation-top-offset: 39%;
+}
+
+.following-stories .swiper-slide { width: 80px; }
+.following-stories a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding-block: 3px;
+}
+.following-stories a:focus-visible { outline-offset: -2px; }
+.story-ring {
+    display: block;
+    --ring-size: 76px;
+    width: var(--ring-size);
+    height: var(--ring-size);
+    flex: none;
+    padding: 3px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, #ffdc80 4%, #fcaf45 19%, #f56040 32%, #fd1d65 50%, #c13584 68%, #833ab4 83%, #5851db);
+}
+.story-ring img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid var(--clr-bg);
+    background: var(--clr-hover);
+}
+.story-name {
+    width: 100%;
+    text-align: center;
+    font-size: .75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.following-stories :is(.swiper-button-prev, .swiper-button-next) {
+    width: 26px;
+    height: 26px;
+    padding: 6px;
+    margin: -13px 0 0;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 6px #0003;
+}
+.following-stories .swiper-button-disabled { display: none; }
+@media (width < 768px) {
+    .story-index { padding-top: 14px; }
+    .following-stories { margin-bottom: 18px; padding-inline: 8px; }
+    .following-stories :is(.swiper-button-next, .swiper-button-prev) { display: none; }
+    .following-stories .swiper-slide { width: 70px; }
+    .story-ring { --ring-size: 68px; }
 }
