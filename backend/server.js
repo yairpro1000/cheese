@@ -9,7 +9,7 @@ import { userRoutes } from './api/user/user.routes.js'
 import { reviewRoutes } from './api/review/review.routes.js'
 import { carRoutes } from './api/car/car.routes.js'
 import { storyRoutes } from './api/story/story.routes.js'
-import { commentRoutes } from './api/comment/comment.routes.js'
+import { commentRoutes, commentError } from './api/comment/comment.routes.js'
 import { setupSocketAPI } from './services/socket.service.js'
 
 import { setupAsyncLocalStorage } from './middlewares/setupAls.middleware.js'
@@ -19,7 +19,6 @@ const server = http.createServer(app)
 
 // Express App Config
 app.use(cookieParser())
-app.use(express.json())
 
 if (process.env.NODE_ENV === 'production') {
     app.use(express.static(path.resolve('public')))
@@ -34,6 +33,7 @@ if (process.env.NODE_ENV === 'production') {
     }
     app.use(cors(corsOptions))
 }
+app.use(express.json())
 app.all('*all', setupAsyncLocalStorage)
 
 app.use('/api/auth', authRoutes)
@@ -42,6 +42,7 @@ app.use('/api/review', reviewRoutes)
 app.use('/api/car', carRoutes)
 app.use('/api/story', storyRoutes)
 app.use('/api/comment', commentRoutes)
+app.use('/api/comment', commentError)
 
 setupSocketAPI(server)
 

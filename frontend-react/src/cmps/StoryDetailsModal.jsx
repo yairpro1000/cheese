@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
 
@@ -13,7 +13,9 @@ export function StoryDetailsModal({
     onToggleLike,
     onClose
 }) {
-    const { by, txt } = story
+    const { by, likedBy = [] } = story
+    const inputRef = useRef(null)
+    const posted = new Date(story.createdAt || parseInt(story._id.slice(0, 8), 16) * 1000)
     const [imgDimensions, setImgDimensions] = useState(null)
 
     function onImgLoad(ev) {
@@ -60,18 +62,18 @@ export function StoryDetailsModal({
                         </button>
                     </header>
 
-                    <div className="story-caption">
-                        <strong>{by.username || by.fullname}</strong>
-                        <span>{txt}</span>
-                    </div>
-
-                    <StoryComments story={story} />
-
-                    <StoryActions
-                        story={story}
-                        isLiked={isLiked}
-                        onToggleLike={onToggleLike}
-                    />
+                    <StoryComments key={story._id} story={story} inputRef={inputRef}>
+                        <StoryActions
+                            story={story}
+                            isLiked={isLiked}
+                            onToggleLike={onToggleLike}
+                            onOpenDetails={() => inputRef.current.focus()}
+                        />
+                        <div className="story-stats">
+                            <strong>{likedBy.length} {likedBy.length === 1 ? 'like' : 'likes'}</strong>
+                            <time>{posted.toLocaleDateString(undefined, { dateStyle: 'medium' })}</time>
+                        </div>
+                    </StoryComments>
 
                 </section>
 
