@@ -7,7 +7,7 @@ export function StoryActions({
     onOpenDetails
 }) {
     const likesCount = story.likedBy?.length || 0
-    const commentsCount = story.comments?.length || 0
+    const commentsCount = story.commentsCount ?? 0
 
     return (
         <section className="story-actions">

@@ -79,6 +79,7 @@ async function remove(storyId) {
 async function add(story) {
     try {
         const collection = await dbService.getCollection('story')
+        story.commentsCount = 0
         await collection.insertOne(story)
 
         return story

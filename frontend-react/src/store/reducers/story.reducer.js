@@ -1,3 +1,5 @@
+import { ADD_COMMENT } from './comment.reducer'
+
 export const SET_STORIES = 'SET_STORIES'
 export const SET_STORY = 'SET_STORY'
 export const REMOVE_STORY = 'REMOVE_STORY'
@@ -31,6 +33,21 @@ export function storyReducer(state = initialState, action) {
         case UPDATE_STORY:
             stories = state.stories.map(story => (story._id === action.story._id) ? action.story : story)
             newState = { ...state, stories }
+            break
+        case ADD_COMMENT:
+            const { comment, commentsCount } = action
+
+            newState = {
+                ...state,
+                stories: state.stories.map(story =>
+                    story._id === comment.storyId
+                        ? { ...story, commentsCount }
+                        : story
+                ),
+                story: state.story?._id === comment.storyId
+                    ? { ...state.story, commentsCount }
+                    : state.story
+            }
             break
         case ADD_STORY_MSG:
             if (action.msg && state.story) {

@@ -9,6 +9,7 @@ import { userRoutes } from './api/user/user.routes.js'
 import { reviewRoutes } from './api/review/review.routes.js'
 import { carRoutes } from './api/car/car.routes.js'
 import { storyRoutes } from './api/story/story.routes.js'
+import { commentRoutes } from './api/comment/comment.routes.js'
 import { setupSocketAPI } from './services/socket.service.js'
 
 import { setupAsyncLocalStorage } from './middlewares/setupAls.middleware.js'
@@ -40,6 +41,7 @@ app.use('/api/user', userRoutes)
 app.use('/api/review', reviewRoutes)
 app.use('/api/car', carRoutes)
 app.use('/api/story', storyRoutes)
+app.use('/api/comment', commentRoutes)
 
 setupSocketAPI(server)
 
