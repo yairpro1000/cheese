@@ -1,25 +1,43 @@
+import { mediaService } from "./media.service"
+
 export const uploadService = {
-	uploadImg,
+	uploadMedia,
 }
 
-async function uploadImg(ev) {
-	const CLOUD_NAME = 'vanilla-test-images'
-	const UPLOAD_PRESET = 'stavs_preset'
-	const UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`
+async function uploadMedia(file) {
+	const CLOUD_NAME = 'akbluv5v'
+	const UPLOAD_PRESET = 'cheese_preset'
+	const UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`
+
+	const compressedFile = await mediaService.compressMedia(file)
 
 	const formData = new FormData()
-	
-    // Building the request body
-	formData.append('file', ev.target.files[0])
+
+	formData.append('file', compressedFile)
 	formData.append('upload_preset', UPLOAD_PRESET)
-	
-    // Sending a post method request to Cloudinary API
+
 	try {
-		const res = await fetch(UPLOAD_URL, { method: 'POST', body: formData })
-		const imgData = await res.json()
-		return imgData
+		const res = await fetch(UPLOAD_URL, {
+			method: 'POST',
+			body: formData
+		})
+
+		const mediaData = await res.json()
+
+		if (!res.ok) throw new Error(mediaData.error.message)
+
+		return {
+			type: mediaData.resource_type,
+			url: mediaData.secure_url,
+			publicId: mediaData.public_id,
+			width: mediaData.width,
+			height: mediaData.height,
+			...(mediaData.resource_type === 'video' && {
+				duration: mediaData.duration
+			})
+		}
 	} catch (err) {
-		console.error(err)
+		console.error('Cannot upload media', err)
 		throw err
 	}
 }

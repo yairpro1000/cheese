@@ -2,19 +2,19 @@ import { config } from '../config/index.js'
 import { logger } from '../services/logger.service.js'
 import { asyncLocalStorage } from '../services/als.service.js'
 
-export function requireAuth(req, res, next, strict = false) {
+export function requireAuth(req, res, next, strict = false, scope = 'comment') {
 	const { loggedinUser } = asyncLocalStorage.getStore()
 	req.loggedinUser = loggedinUser
 
 	if (strict) {
 		const context = { method: req.method, guestMode: !!config.isGuestMode, strict }
-		logger.info('comment.auth.check', context)
+		logger.info(scope + '.auth.check', context)
 		if (!loggedinUser?._id) {
 			const reason = req.cookies?.loginToken ? 'Invalid login token' : 'Missing login token'
-			logger.warn('comment.auth.denied', { ...context, reason })
+			logger.warn(scope + '.auth.denied', { ...context, reason })
 			return res.status(401).json({ error: reason })
 		}
-		logger.info('comment.auth.allowed', context)
+		logger.info(scope + '.auth.allowed', context)
 		return next()
 	}
 

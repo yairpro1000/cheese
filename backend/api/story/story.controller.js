@@ -28,22 +28,7 @@ export async function getStoryById(req, res) {
     }
 }
 
-export async function addStory(req, res) {
-    const { loggedinUser, body } = req
-    const story = {
-        txt: body.txt,
-        imgUrl: body.imgUrl
-    }
-    try {
-        story.by = loggedinUser
-        console.log('From story.controller:', loggedinUser)
-        const addedStory = await storyService.add(story)
-        res.json(addedStory)
-    } catch (err) {
-        logger.error('Failed to add story', err)
-        res.status(400).send({ err: 'Failed to add story' })
-    }
-}
+export { addStory } from './create-post.js'
 
 export async function updateStory(req, res) {
     const { loggedinUser, body: story } = req

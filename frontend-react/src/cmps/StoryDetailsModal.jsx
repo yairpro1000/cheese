@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
 
@@ -16,37 +16,17 @@ export function StoryDetailsModal({
     const { by, likedBy = [] } = story
     const inputRef = useRef(null)
     const posted = new Date(story.createdAt || parseInt(story._id.slice(0, 8), 16) * 1000)
-    const [imgDimensions, setImgDimensions] = useState(null)
-
-    function onImgLoad(ev) {
-        const { naturalWidth, naturalHeight } = ev.target
-
-        setImgDimensions({
-            width: naturalWidth,
-            height: naturalHeight,
-            ratio: naturalWidth / naturalHeight
-        })
-    }
 
     return (
         <Modal
             title="Post details"
             className="story-details-modal"
             onClose={onClose}
-            style={imgDimensions && {
-                '--img-width': `${imgDimensions.width}px`,
-                '--img-height': `${imgDimensions.height}px`,
-                '--img-ratio': imgDimensions.ratio
-            }}
         >
             <article className="story-details">
 
                 <section className="story-media">
-                    <StoryCarousel
-                        story={story}
-                        onLike={onToggleLike}
-                        onImgLoad={onImgLoad}
-                    />
+                    <StoryCarousel story={story} onLike={onToggleLike} />
                 </section>
 
                 <section className="story-info">

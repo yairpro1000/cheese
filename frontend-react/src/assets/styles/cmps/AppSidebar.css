@@ -31,7 +31,7 @@
         font-size: 1.75rem;
         font-weight: 600;
 
-        img {
+        & img {
             width: 24px;
             height: 24px;
             border-radius: 0;
@@ -101,7 +101,7 @@
         &.active {
             font-weight: 700;
 
-            svg {
+            & svg {
                 stroke-width: 2.8;
             }
         }
@@ -113,8 +113,8 @@
 
     /* Icons */
 
-    svg,
-    img {
+    & svg,
+    & img {
         width: 24px;
         height: 24px;
         flex-shrink: 0;
@@ -122,11 +122,11 @@
         transition: transform 0.2s;
     }
 
-    svg {
+    & svg {
         stroke-width: 2;
     }
 
-    img {
+    & img {
         border-radius: 50%;
         object-fit: cover;
     }
@@ -137,7 +137,7 @@
 
     /* Labels */
 
-    span {
+    & span {
         opacity: 0;
         white-space: nowrap;
         transition: opacity 0.15s ease;
@@ -150,7 +150,7 @@
         &:has(:focus-visible) {
             width: var(--sidebar-expanded-width);
 
-            span {
+            & span {
                 opacity: 1;
             }
         }
@@ -179,11 +179,11 @@
             padding: 0;
             font-size: 1.5rem;
 
-            img {
+            & img {
                 display: none;
             }
 
-            span {
+            & span {
                 opacity: 1;
             }
         }
@@ -210,7 +210,7 @@
                 padding: 6px;
             }
 
-            span {
+            & span {
                 position: absolute;
                 width: 1px;
                 height: 1px;

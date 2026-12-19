@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useNavigate } from 'react-router'
@@ -19,7 +20,7 @@ import {
     // Camera
 } from 'lucide-react'
 
-export function AppSidebar() {
+export function AppSidebar({ onCreate }) {
     const user = useSelector(state => state.userModule.user)
     const navigate = useNavigate()
     const [isExpanded, setIsExpanded] = useState(false)
@@ -77,7 +78,8 @@ export function AppSidebar() {
                     <span>Notifications</span>
                 </button>
 
-                <button className="create-btn" disabled>
+                <button className="create-btn" aria-label="Create post"
+                    onClick={() => user ? onCreate() : navigate('/auth/login')}>
                     <Plus />
                     <span>Create</span>
                 </button>
@@ -105,4 +107,8 @@ export function AppSidebar() {
             </div>
         </aside>
     )
+}
+
+AppSidebar.propTypes = {
+    onCreate: PropTypes.func.isRequired
 }

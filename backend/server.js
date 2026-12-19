@@ -8,6 +8,7 @@ import { authRoutes } from './api/auth/auth.routes.js'
 import { userRoutes } from './api/user/user.routes.js'
 import { reviewRoutes } from './api/review/review.routes.js'
 import { carRoutes } from './api/car/car.routes.js'
+import { createPostError } from './api/story/create-post.js'
 import { storyRoutes } from './api/story/story.routes.js'
 import { commentRoutes, commentError } from './api/comment/comment.routes.js'
 import { setupSocketAPI } from './services/socket.service.js'
@@ -40,7 +41,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/user', userRoutes)
 app.use('/api/review', reviewRoutes)
 app.use('/api/car', carRoutes)
-app.use('/api/story', storyRoutes)
+app.use('/api/story', storyRoutes, createPostError)
 app.use('/api/comment', commentRoutes)
 app.use('/api/comment', commentError)
 

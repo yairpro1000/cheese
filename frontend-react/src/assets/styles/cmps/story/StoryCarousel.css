@@ -2,6 +2,14 @@
     position: relative;
 }
 
+.story-carousel .story-media-item {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
 .story-carousel .swiper {
     /* Pagination dots */
 
@@ -11,6 +19,11 @@
     --swiper-pagination-bullet-size: 6px;
     --swiper-pagination-bullet-horizontal-gap: 2px;
     --swiper-pagination-bottom: 12px;
+
+    &:has(.swiper-slide-active video) {
+        --swiper-pagination-bottom: auto;
+        --swiper-pagination-top: 12px;
+    }
 
     /* Navigation arrows */
 

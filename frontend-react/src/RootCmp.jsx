@@ -1,5 +1,8 @@
-import React from 'react'
-import { Routes, Route } from 'react-router'
+import { useState } from 'react'
+import { useSelector } from 'react-redux'
+import { CreatePostModal } from './cmps/CreatePostModal'
+import { showSuccessMsg } from './services/event-bus.service'
+import { Routes, Route, useNavigate } from 'react-router'
 
 import { AboutUs, AboutTeam, AboutVision } from './pages/AboutUs'
 import { CarIndex } from './pages/CarIndex.jsx'
@@ -20,10 +23,24 @@ import { LoginSignup, Login, Signup } from './pages/LoginSignup.jsx'
 
 
 export function RootCmp() {
+    const [creating, setCreating] = useState(false)
+    const user = useSelector(state => state.userModule.user)
+    const navigate = useNavigate()
+
+    function onShared() {
+        setCreating(false)
+        navigate('/')
+        window.scrollTo(0, 0)
+        showSuccessMsg('Post shared')
+    }
+
     return (
         <div className="main-container">
             {/* <AppHeader /> */}
-            <AppSidebar />
+            <AppSidebar onCreate={() => setCreating(true)} />
+            {creating && user && (
+                <CreatePostModal user={user} onClose={() => setCreating(false)} onShared={onShared} />
+            )}
             <UserMsg />
 
             <main>

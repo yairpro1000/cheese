@@ -80,11 +80,12 @@ async function add(story) {
     try {
         const collection = await dbService.getCollection('story')
         story.commentsCount = 0
-        await collection.insertOne(story)
-
-        return story
+        logger.info('story.create.insert', { mediaCount: story.media.length })
+        const { insertedId } = await collection.insertOne(story)
+        logger.info('story.create.inserted', { insertedId })
+        return { ...story, _id: insertedId }
     } catch (err) {
-        logger.error('cannot insert story', err)
+        logger.error('story.create.insert.failed', { reason: err.message })
         throw err
     }
 }

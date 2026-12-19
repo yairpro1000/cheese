@@ -1,0 +1,46 @@
+body:has(.post-dialog[open]) { overflow: hidden }
+dialog.post-dialog {
+    margin: auto; padding: 0; border: none; border-radius: 16px;
+    max-width: 95vw; max-height: 94dvh; color: #17171c; background: white;
+    font: 15px system-ui, sans-serif; box-shadow: 0 20px 80px #0003;
+}
+.post-dialog::backdrop { background: #000a }
+.post-dialog button {
+    background: transparent; border: 0; padding: 9px 14px; margin: 0;
+    font: 600 14px system-ui; cursor: pointer; color: inherit; border-radius: 9px;
+}
+.post-dialog button:hover { opacity: .75 }
+.post-dialog button:disabled { opacity: .4; cursor: default }
+.post-dialog .post-shell > header {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    background: white; height: 49px; padding: 0 4px; border-bottom: 1px solid #ddd;
+}
+.post-dialog header button:first-child { justify-self: start; font: 26px/1 system-ui }
+.post-dialog .post-action { color: #405deb; justify-self: end }
+.post-dialog .post-body { display: flex; flex-wrap: wrap; max-width: 95vw }
+.post-dialog .post-stage {
+    width: min(95vw, 65dvh, 570px); aspect-ratio: 1; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 14px; font-size: 20px; flex: auto;
+}
+.post-dialog .post-pick { background: #405deb; color: white; padding-inline: 20px }
+.post-dialog .post-stage:has(img,video) { background: #111; color: white; gap: 0 }
+.post-stage > :is(img,video) { width: 100%; height: 0; flex: 1; min-height: 0; object-fit: contain }
+.post-dialog .post-stage :is(nav,footer) {
+    display: flex; gap: 12px; font-size: 13px; align-items: center;
+    background: transparent; position: static; justify-content: center; width: 100%;
+}
+.post-stage nav button { font-size: 23px; padding-block: 2px }
+.post-dialog .post-body section {
+    width: 305px; flex: auto; display: flex; flex-direction: column; padding: 20px; gap: 16px;
+}
+.post-body section strong { display: flex; align-items: center; gap: 10px }
+.post-body strong img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover }
+.post-body textarea { font: inherit; resize: none; border: none; padding: 3px; min-height: 115px; flex: 1 }
+.post-body small { text-align: right; color: #777 }
+.post-dialog [role] { padding: 12px; text-align: center }
+.post-dialog [role=alert] { color: #b32444 }
+@media (max-width: 850px) {
+    .post-dialog .post-body { flex-direction: column }
+    .post-dialog .post-body section { width: 100%; padding: 12px; gap: 6px }
+    .post-dialog .post-body:has(section) .post-stage { height: 45dvh; aspect-ratio: auto }
+}

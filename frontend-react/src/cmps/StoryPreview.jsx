@@ -61,7 +61,7 @@ export function StoryPreview({ story }) {
                     </button>
                 </header>
 
-                <StoryCarousel story={story} onLike={onToggleLike} />
+                <StoryCarousel story={story} onLike={onToggleLike} paused={isDetailsOpen} />
                 <div className="story-content">
                     <StoryActions
                         story={story}

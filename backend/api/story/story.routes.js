@@ -12,7 +12,7 @@ const router = express.Router()
 
 router.get('/', log, getStorys)
 router.get('/:id', log, getStoryById)
-router.post('/', log, requireAuth, addStory)
+router.post('/', (req, res, next) => requireAuth(req, res, next, true, 'story.create'), addStory)
 router.put('/:id', requireAuth, updateStory)
 router.delete('/:id', requireAuth, removeStory)
 

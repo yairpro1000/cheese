@@ -48,11 +48,9 @@
         }
     }
 
-    /* Image */
+    /* Media */
 
-    .story-carousel .swiper-slide img {
-        width: 100%;
-        height: auto;
+    .story-carousel .story-media-item {
         border-radius: 4px;
     }
 
@@ -88,7 +86,7 @@
             padding-inline: 12px;
         }
 
-        .story-carousel .swiper-slide img {
+        .story-carousel .story-media-item {
             border-radius: 0;
         }
     }

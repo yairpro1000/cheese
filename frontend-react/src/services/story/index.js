@@ -16,8 +16,8 @@ function getDefaultFilter() {
     return {
         txt: '',
         minSpeed: '',
-        sortField: '',
-        sortDir: '',
+        sortField: '_id',
+        sortDir: -1,
     }
 }
 

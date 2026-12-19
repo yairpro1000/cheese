@@ -1,20 +1,18 @@
 .modal.story-details-modal {
     --panel-width: 405px;
-    --img-width: 900px;
-    --img-height: 1200px;
-    --img-ratio: 0.75;
+    --media-ratio: 0.75;
 
     --available-height: calc(100dvh - 64px);
     --available-width: calc(100vw - 64px);
 
     --media-width: min(
-        var(--img-width),
-        calc(var(--available-height) * var(--img-ratio)),
+        900px,
+        calc(var(--available-height) * var(--media-ratio)),
         calc(var(--available-width) - var(--panel-width))
     );
 
     width: calc(var(--media-width) + var(--panel-width));
-    height: calc(var(--media-width) / var(--img-ratio));
+    height: calc(var(--media-width) / var(--media-ratio));
 
     min-height: min(450px, var(--available-height));
     max-height: var(--available-height);
@@ -47,26 +45,11 @@
 
         background-color: black;
 
-        .story-carousel,
-        .swiper,
-        .swiper-wrapper,
-        .swiper-slide {
-            width: 100%;
-            height: 100%;
+        container-type: size;
+
+        .story-carousel {
+            width: min(100cqw, 75cqh);
             min-width: 0;
-            min-height: 0;
-        }
-
-        .swiper-slide {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .story-img {
-            width: 100%;
-            height: 100%;
-            object-fit: scale-down;
         }
     }
 

@@ -30,6 +30,7 @@
 @import "cmps/review/ReviewPreview";
 
 @import "cmps/story/StoryIndex";
+@import "cmps/story/CreatePostModal";
 @import "cmps/story/StoryPreview";
 @import "cmps/story/StoryActions";
 @import "cmps/story/StoryComments";
