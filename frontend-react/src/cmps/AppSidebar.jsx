@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 import { useSelector } from 'react-redux'
 
 import { logout } from '../store/actions/user.actions'
-import { showErrorMsg, showSuccessMsg } from '../services/event-bus.service'
+import { showErrorMsg } from '../services/event-bus.service'
 
 import cheeseLogo from '../assets/imgs/cheese-logo.png'
 import {
@@ -33,8 +33,7 @@ export function AppSidebar({ onCreate }) {
     async function onLogout() {
         try {
             await logout()
-            navigate('/')
-            showSuccessMsg('Bye now')
+            navigate('/auth/login', { replace: true })
         } catch (err) {
             showErrorMsg('Cannot logout')
         }
@@ -94,12 +93,12 @@ export function AppSidebar({ onCreate }) {
 
             <div className="sidebar-bottom">
                 {user ? (
-                    <button onClick={onLogout}>
+                    <button onClick={onLogout} aria-label="Log out">
                         <LogOut />
                         <span>Logout</span>
                     </button>
                 ) : (
-                    <NavLink to="/auth/login">
+                    <NavLink to="/auth/login" aria-label="Log in">
                         <LogIn />
                         <span>Login</span>
                     </NavLink>

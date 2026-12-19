@@ -42,31 +42,22 @@ async function login(userCred) {
 	if (user) return saveLoggedinUser(user)
 }
 
-async function signup(userCred) {
-	if (!userCred.imgUrl) userCred.imgUrl = 'https://cdn.pixabay.com/photo/2020/07/01/12/58/icon-5359553_1280.png'
-	userCred.score = 10000
-
-    const user = await httpService.post('auth/signup', userCred)
-	return saveLoggedinUser(user)
+async function signup(credentials) {
+    const user = await httpService.post('auth/signup', credentials)
+    return saveLoggedinUser(user)
 }
 
 async function logout() {
-	sessionStorage.removeItem(STORAGE_KEY_LOGGEDIN_USER)
-	return await httpService.post('auth/logout')
+    await httpService.post('auth/logout')
+    sessionStorage.removeItem(STORAGE_KEY_LOGGEDIN_USER)
 }
 
 function getLoggedinUser() {
     return JSON.parse(sessionStorage.getItem(STORAGE_KEY_LOGGEDIN_USER))
 }
 
-function saveLoggedinUser(user) {
-	user = { 
-        _id: user._id, 
-        fullname: user.fullname, 
-        imgUrl: user.imgUrl, 
-        score: user.score, 
-        isAdmin: user.isAdmin 
-    }
-	sessionStorage.setItem(STORAGE_KEY_LOGGEDIN_USER, JSON.stringify(user))
-	return user
+function saveLoggedinUser({ _id, username, following, savedStoryIds, fullname, imgUrl, score, isAdmin }) {
+    const user = { _id, username, following, savedStoryIds, fullname, imgUrl, score, isAdmin }
+    sessionStorage.setItem(STORAGE_KEY_LOGGEDIN_USER, JSON.stringify(user))
+    return user
 }

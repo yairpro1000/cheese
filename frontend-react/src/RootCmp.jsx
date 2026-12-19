@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { CreatePostModal } from './cmps/CreatePostModal'
 import { showSuccessMsg } from './services/event-bus.service'
-import { Routes, Route, useLocation, useNavigate } from 'react-router'
+import { Routes, Route, Navigate, useLocation, useNavigate, useMatch } from 'react-router'
 
 import { AboutUs, AboutTeam, AboutVision } from './pages/AboutUs'
 import { CarIndex } from './pages/CarIndex.jsx'
@@ -19,7 +19,7 @@ import { UserDetails } from './pages/UserDetails'
 // import { AppFooter } from './cmps/AppFooter'
 import { AppSidebar } from './cmps/AppSidebar'
 import { UserMsg } from './cmps/UserMsg.jsx'
-import { LoginSignup, Login, Signup } from './pages/LoginSignup.jsx'
+import { LoginSignup } from './pages/LoginSignup.jsx'
 
 
 export function RootCmp() {
@@ -27,6 +27,7 @@ export function RootCmp() {
     const user = useSelector(state => state.userModule.user)
     const navigate = useNavigate()
     const location = useLocation()
+    const isAuthPage = useMatch('/auth/*')
     const backgroundLocation = location.state?.backgroundLocation
     const feedPaused = !!backgroundLocation || creating
 
@@ -35,6 +36,16 @@ export function RootCmp() {
         navigate('/')
         window.scrollTo(0, 0)
         showSuccessMsg('Post shared')
+    }
+
+    if (isAuthPage) {
+        return (
+            <Routes>
+                <Route path="/auth/login" element={<LoginSignup key="login" />} />
+                <Route path="/auth/signup" element={<LoginSignup key="signup" signup />} />
+                <Route path="/auth/*" element={<Navigate replace to="/auth/login" />} />
+            </Routes>
+        )
     }
 
     return (
@@ -61,10 +72,6 @@ export function RootCmp() {
                     <Route path="review" element={<ReviewIndex />} />
                     <Route path="chat" element={<ChatApp />} />
                     <Route path="admin" element={<AdminIndex />} />
-                    <Route path="auth" element={<LoginSignup />}>
-                        <Route path="login" element={<Login />} />
-                        <Route path="signup" element={<Signup />} />
-                    </Route>
                 </Routes>
                 {backgroundLocation && (
                     <Routes>

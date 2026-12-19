@@ -18,6 +18,7 @@ async function query(filterBy = {}) {
         const collection = await dbService.getCollection('user')
         var users = await collection.find(criteria).toArray()
         users = users.map(user => {
+            delete user.savedStoryIds
             delete user.password
             user.createdAt = user._id.getTimestamp()
             // Returning fake fresh data
@@ -37,6 +38,7 @@ async function getById(userId) {
 
         const collection = await dbService.getCollection('user')
         const user = await collection.findOne(criteria)
+        delete user.savedStoryIds
         delete user.password
 
         criteria = { byUserId: userId }
@@ -104,6 +106,9 @@ async function add(user) {
 			fullname: user.fullname,
 			imgUrl: user.imgUrl,
 			isAdmin: user.isAdmin,
+			following: [],
+			followers: [],
+			savedStoryIds: [],
 			score: 100,
 		}
 		const collection = await dbService.getCollection('user')

@@ -1,50 +1,86 @@
-.login-form,
-.signup-form {
-	display: grid;
-	width: min(80%, 300px);
-	margin: auto;
-
-	padding: 1em;
-	background-color: var(--clr4);
+.auth-page {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 28px 18px;
+    background:
+        radial-gradient(ellipse at 0 100%, #ffda9a70, transparent 52%),
+        radial-gradient(ellipse at 100% 0, #ead7ff99, transparent 50%), #fff9fa;
+    color: #271829;
 }
 
-.signup-form {
-	>input {
-		width: 100%;
-		margin: 0.4em 0;
-	}
-
-	.admin-toggle {
-		display: flex;
-		align-items: center;
-		justify-self: start;
-
-		>span {
-			font-size: .8em;
-		}
-	}
+.auth-card {
+    width: min(100%, 404px);
+    padding: 28px clamp(22px, 6vw, 40px) 30px;
+    background: white;
+    border: 1px solid #2e103210;
+    border-radius: 26px;
+    box-shadow: 0 18px 60px #6d254314;
 }
 
-.login-page nav {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 2em;
-
-	margin-block: 100px 0.5em;
-
-
-	> a {
-		font-size: 0.8em;
-		color: var(--clr4);
-
-		&:hover {
-			color: var(--clr1);
-		}
-
-		&.active {
-			text-decoration: underline;
-			color: var(--clr2);
-		}
-	}
+.auth-logo {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: .12em;
+    margin: 4px auto 20px;
+    color: #42052c;
+    font: 400 clamp(3.5rem, 16vw, 4.5rem)/1 'Grand Hotel', cursive;
 }
+.auth-logo img { width: .98em; height: auto; }
+.auth-card h1 { font-size: 1.25rem; letter-spacing: -.03em; text-align: center; margin-bottom: 25px; }
+.auth-card form { display: grid; gap: 16px; }
+.auth-card label { display: block; font-weight: 600; font-size: .84rem; }
+.auth-card input:not([type=file]) {
+    display: block;
+    margin-top: 6px;
+    width: 100%;
+    padding: 0 14px;
+    height: 46px;
+    border: 1px solid #dbd7de;
+    border-radius: 11px;
+    background: #fcfbfd;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+}
+.auth-card input:focus-visible {
+    outline: 3px solid #db286619;
+    border-color: #cc2468;
+}
+.auth-password { position: relative; }
+.auth-password input#password { padding-right: 46px; }
+.auth-password button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    background: transparent;
+    color: #726878;
+}
+.auth-submit {
+    margin: 4px 0 0;
+    background: linear-gradient(105deg, #d63631, #d00b6f 50%, #8624c6);
+    min-height: 46px;
+    font: inherit;
+    font-size: .96rem;
+    font-weight: 700;
+    color: white;
+    border-radius: 12px;
+}
+.auth-submit:hover { filter: brightness(.94); }
+.auth-submit:disabled { opacity: .6; cursor: wait; }
+.auth-card [role=alert] { color: #b31c3e; }
+.auth-switch { text-align: center; margin-top: 26px; color: #685f6d; }
+.auth-switch a, .auth-photo label { font-weight: 700; color: #ab155c; cursor: pointer; }
+.auth-switch a:hover, .auth-photo label:hover { text-decoration: underline; }
+.auth-photo { display: flex; align-items: center; gap: 12px; }
+.auth-photo > :is(img, svg) { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; }
+.auth-photo > svg { padding: 10px; color: #ab155c; background: #fff1f6; }
+.auth-photo label { position: relative; }
+.auth-photo label:focus-within { outline: 2px solid currentColor; }
+.auth-photo .upload-picker { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }

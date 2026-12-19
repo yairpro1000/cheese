@@ -1,124 +1,88 @@
-import { Outlet, useNavigate } from 'react-router'
-import { NavLink } from 'react-router-dom'
-
-import { useState, useEffect } from 'react'
-
-import { userService } from '../services/user'
-import { login, signup } from '../store/actions/user.actions'
+import PropTypes from 'prop-types'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff, UserRound } from 'lucide-react'
+import { login, signup as createAccount } from '../store/actions/user.actions'
 import { MediaUploader } from '../cmps/MediaUploader'
+import cheeseLogo from '../assets/imgs/cheese-color-logo-only.png'
 
-export function LoginSignup() {
-    return (
-        <div className="login-page">
-            <nav>
-                <NavLink to="login">Login</NavLink>
-                <NavLink to="signup">Signup</NavLink>
-            </nav>
-            <Outlet/>
-        </div>
-    )
-}
-
-export function Login() {
-    const [users, setUsers] = useState([])
-    const [credentials, setCredentials] = useState({ username: '', password: '', fullname: '' })
-
+export function LoginSignup({ signup = false }) {
     const navigate = useNavigate()
+    const [visible, setVisible] = useState(false)
+    const [saving, setSaving] = useState(false)
+    const [uploading, setUploading] = useState(false)
+    const [imgUrl, setImgUrl] = useState('')
+    const [error, setError] = useState('')
+    const action = signup ? 'Sign up' : 'Log in'
 
-    useEffect(() => {
-        loadUsers()
-    }, [])
-
-    async function loadUsers() {
-        const users = await userService.getUsers()
-        setUsers(users)
-    }
-
-    async function onLogin(ev = null) {
-        if (ev) ev.preventDefault()
-
-        if (!credentials.username) return
-        await login(credentials)
-        navigate('/')
-    }
-
-    function handleChange(ev) {
-        const field = ev.target.name
-        const value = ev.target.value
-        setCredentials({ ...credentials, [field]: value })
-    }
-    
-    return (
-        <form className="login-form" onSubmit={onLogin}>
-            <select
-                name="username"
-                value={credentials.username}
-                onChange={handleChange}>
-                    <option value="">Select User</option>
-                    {users.map(user => <option key={user._id} value={user.username}>{user.fullname}</option>)}
-            </select>
-            <button>Login</button>
-        </form>
-    )
-}
-
-export function Signup() {
-    const [credentials, setCredentials] = useState(userService.getEmptyUser())
-    const navigate = useNavigate()
-
-    function clearState() {
-        setCredentials({ username: '', password: '', fullname: '', imgUrl: '' })
-    }
-
-    function handleChange(ev) {
-        const type = ev.target.type
-
-        const field = ev.target.name
-        const value = ev.target.value
-        setCredentials({ ...credentials, [field]: value })
-    }
-    
-    async function onSignup(ev = null) {
-        if (ev) ev.preventDefault()
-
-        if (!credentials.username || !credentials.password || !credentials.fullname) return
-        await signup(credentials)
-        clearState()
-        navigate('/')
-    }
-
-    function onUploaded(imgUrl) {
-        setCredentials({ ...credentials, imgUrl })
+    async function onSubmit(ev) {
+        ev.preventDefault()
+        if (saving || uploading) return
+        const data = new FormData(ev.currentTarget)
+        const username = data.get('username').trim()
+        const password = data.get('password')
+        setError('')
+        setSaving(true)
+        try {
+            if (signup) {
+                await createAccount({
+                    username, password, fullname: data.get('fullname').trim(),
+                    imgUrl: imgUrl || 'https://i.pravatar.cc/150?u=' + encodeURIComponent(username)
+                })
+            } else {
+                await login({ username, password })
+            }
+            navigate('/', { replace: true })
+        } catch (err) {
+            setError(err.response?.data?.error || 'Couldn’t connect to Cheese. Please try again.')
+            setSaving(false)
+        }
     }
 
     return (
-        <form className="signup-form" onSubmit={onSignup}>
-            <input
-                type="text"
-                name="fullname"
-                value={credentials.fullname}
-                placeholder="Fullname"
-                onChange={handleChange}
-                required
-            />
-            <input
-                type="text"
-                name="username"
-                value={credentials.username}
-                placeholder="Username"
-                onChange={handleChange}
-                required
-            />
-            <input
-                type="password"
-                name="password"
-                value={credentials.password}
-                placeholder="Password"
-                onChange={handleChange}
-                required
-            />
-            <MediaUploader onUploaded={onUploaded} />
-            <button>Signup</button>
-        </form>
+        <main className="auth-page">
+            <section className="auth-card" aria-labelledby="auth-title">
+                <Link to="/" className="auth-logo" aria-label="Cheese home">
+                    <img src={cheeseLogo} alt="" />
+                    <span>Cheese</span>
+                </Link>
+                <h1 id="auth-title">{signup ? 'Create your account' : 'Welcome back'}</h1>
+                <form onSubmit={onSubmit}>
+                    {signup && <>
+                        <div className="auth-photo">
+                            {imgUrl ? <img src={imgUrl} alt="Profile preview" /> : <UserRound size={22} />}
+                            <MediaUploader multiple={false} accept="image/jpeg,image/png,image/webp"
+                                label={imgUrl ? 'Change photo' : 'Add profile photo (optional)'}
+                                onUploading={setUploading} onUploaded={([photo]) => setImgUrl(photo.url)} />
+                        </div>
+                        <label>Full name
+                            <input name="fullname" autoComplete="name" required />
+                        </label>
+                    </>}
+                    <label>Username
+                        <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+                    </label>
+                    <div className="auth-password">
+                        <label htmlFor="password">Password</label>
+                        <input id="password" name="password" type={visible ? 'text' : 'password'}
+                            autoComplete={signup ? 'new-password' : 'current-password'} required />
+                        <button type="button" aria-label={visible ? 'Hide password' : 'Show password'}
+                            onClick={() => setVisible(!visible)}>
+                            {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                        </button>
+                    </div>
+                    {error && <p role="alert">{error}</p>}
+                    <button className="auth-submit" disabled={saving || uploading}>
+                        {saving ? (signup ? 'Creating account…' : 'Logging in…') : action}
+                    </button>
+                </form>
+                <p className="auth-switch">
+                    {signup ? 'Already have an account?' : 'Don’t have an account?'}{' '}
+                    <Link to={signup ? '/auth/login' : '/auth/signup'}>{signup ? 'Log in' : 'Sign up'}</Link>
+                </p>
+            </section>
+        </main>
     )
 }
+
+LoginSignup.propTypes = { signup: PropTypes.bool }

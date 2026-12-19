@@ -4,6 +4,7 @@ import cors from 'cors'
 import express from 'express'
 import cookieParser from 'cookie-parser'
 
+import { authError } from './api/auth/auth.controller.js'
 import { authRoutes } from './api/auth/auth.routes.js'
 import { userRoutes } from './api/user/user.routes.js'
 import { reviewRoutes } from './api/review/review.routes.js'
@@ -37,7 +38,7 @@ if (process.env.NODE_ENV === 'production') {
 app.use(express.json())
 app.all('*all', setupAsyncLocalStorage)
 
-app.use('/api/auth', authRoutes)
+app.use('/api/auth', authRoutes, authError)
 app.use('/api/user', userRoutes)
 app.use('/api/review', reviewRoutes)
 app.use('/api/car', carRoutes)

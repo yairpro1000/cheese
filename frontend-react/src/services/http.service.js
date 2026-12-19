@@ -2,7 +2,7 @@ import Axios from 'axios'
 
 const BASE_URL = import.meta.env.PROD
     ? '/api/'
-    : '//localhost:3030/api/'
+    : `//${window.location.hostname}:3030/api/`
 
 
 const axios = Axios.create({ withCredentials: true })
@@ -32,8 +32,9 @@ async function ajax(endpoint, method = 'GET', data = null) {
         const res = await axios(options)
         return res.data
     } catch (err) {
+        if (endpoint.startsWith('auth/')) throw err
         // Keep drafts open on session errors.
-        if (endpoint === 'story' && method === 'POST') throw err
+        if (endpoint.startsWith('story') || endpoint.startsWith('user/')) throw err
         if (endpoint === 'comment' || endpoint.startsWith('comment/')) throw err
         console.log(`Had Issues ${method}ing to the backend, endpoint: ${endpoint}, with data: `, data)
         console.dir(err)

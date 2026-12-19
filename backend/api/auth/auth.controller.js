@@ -1,49 +1,42 @@
 import { authService } from './auth.service.js'
 import { logger } from '../../services/logger.service.js'
 
+const cookieOptions = {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/'
+}
+
+export function startSession(res, user, status) {
+    logger.info('auth.session.start', { userId: user._id, ...cookieOptions, configuredSecret: !!process.env.SECRET })
+    res.cookie('loginToken', authService.getLoginToken(user), cookieOptions)
+    logger.info('auth.session.started', { userId: user._id, status })
+    res.status(status).json(user)
+}
+
 export async function login(req, res) {
-	const { username, password } = req.body
-	try {
-		const user = await authService.login(username, password)
-		const loginToken = authService.getLoginToken(user)
-        
-		logger.info('User login: ', user)
-        
-		res.cookie('loginToken', loginToken, { sameSite: 'None', secure: true })
-		res.json(user)
-	} catch (err) {
-		logger.error('Failed to Login ' + err)
-		res.status(401).send({ err: 'Failed to Login' })
-	}
+    const { username, password } = req.body ?? {}
+    startSession(res, await authService.login(username, password), 200)
 }
 
 export async function signup(req, res) {
-	try {
-		const credentials = req.body
-
-		// Never log passwords
-		// logger.debug(credentials)
-		
-        const account = await authService.signup(credentials)
-		logger.debug(`auth.route - new account created: ` + JSON.stringify(account))
-		
-        const user = await authService.login(credentials.username, credentials.password)
-		logger.info('User signup:', user)
-		
-        const loginToken = authService.getLoginToken(user)
-		res.cookie('loginToken', loginToken, { sameSite: 'None', secure: true })
-		res.json(user)
-	} catch (err) {
-		logger.error('Failed to signup ' + err)
-		res.status(400).send({ err: 'Failed to signup' })
-	}
+    startSession(res, await authService.signup(req.body ?? {}), 201)
 }
 
-export async function logout(req, res) {
-	try {
-		res.clearCookie('loginToken')
-		res.send({ msg: 'Logged out successfully' })
-	} catch (err) {
-		res.status(400).send({ err: 'Failed to logout' })
-	}
+export function logout(req, res) {
+    logger.info('auth.logout.start', { hasCookie: !!req.cookies?.loginToken, ...cookieOptions })
+    res.clearCookie('loginToken', cookieOptions)
+    logger.info('auth.logout.complete', { status: 200 })
+    res.json({ msg: 'Logged out successfully' })
+}
+
+export function authError(err, req, res, next) {
+    if (res.headersSent) return next(err)
+    const status = err.status >= 400 && err.status < 500 ? err.status : 500
+    const error = err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.publicMessage
+    logger.error('auth.request.failed', {
+        path: req.path, status, reason: err.type || err.code || err.message
+    })
+    res.status(status).json({ error: error || 'Could not complete account request.' })
 }
