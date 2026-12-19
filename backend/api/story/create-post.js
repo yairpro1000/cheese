@@ -48,7 +48,9 @@ export async function addStory(req, res) {
         media: media.map(({ type, url }) => ({ type, url })),
         by: { ...author, _id: id },
         createdAt: Date.now(),
-        tags: [], likedBy: [], commentsCount: 0
+        tags: [], taggedUsers: [], isPinned: false,
+        isReel: media.length === 1 && media[0].type === 'video',
+        likedBy: [], commentsCount: 0
     })
     res.status(201).json(story)
 }

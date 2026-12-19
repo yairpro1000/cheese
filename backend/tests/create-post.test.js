@@ -38,6 +38,7 @@ test('create post validates the session and uploads, saves an ordered post and e
     const media = ['image', 'video'].map(type => ({ type, url: 'https://res.cloudinary.com/demo/' + type + '/upload/v1/file' }))
     const body = { txt: '  Hello  ', media, by: { username: 'fake' }, commentsCount: 12 }
     async function post(data, status, token = cookie(author._id)) {
+        const firstLog = logs.length
         const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/story', {
             method: 'POST', headers: { origin, cookie: token, 'Content-Type': 'application/json' },
             body: typeof data === 'string' ? data : JSON.stringify(data)
@@ -47,7 +48,7 @@ test('create post validates the session and uploads, saves an ordered post and e
         const result = await response.json()
         if (status >= 400) {
             assert.deepEqual(Object.keys(result), ['error'])
-            if (status < 500) assert.equal(logs.at(-1).reason, result.error)
+            if (status < 500) assert.ok(logs.slice(firstLog).some(l => l.reason === result.error), result.error)
         }
         return result
     }

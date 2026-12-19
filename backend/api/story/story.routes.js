@@ -1,20 +1,21 @@
 import express from 'express'
 
 import { requireAuth } from '../../middlewares/requireAuth.middleware.js'
-import { log } from '../../middlewares/logger.middleware.js'
+import { member, requestLog } from '../../middlewares/resource.middleware.js'
 
 import { getStorys, getStoryById, addStory, updateStory, removeStory, addStoryMsg, removeStoryMsg, addStoryLike, removeStoryLike } from './story.controller.js'
 
 const router = express.Router()
 
-// We can add a middleware for the entire router:
-// router.use(requireAuth)
-
-router.get('/', log, getStorys)
-router.get('/:id', log, getStoryById)
-router.post('/', (req, res, next) => requireAuth(req, res, next, true, 'story.create'), addStory)
-router.put('/:id', requireAuth, updateStory)
-router.delete('/:id', requireAuth, removeStory)
+router.use(requestLog('story'))
+router.get('/', (req, res, next) => {
+    if (req.query.savedBy !== undefined) return member('story.saved')(req, res, next)
+    next()
+}, getStorys)
+router.get('/:id', getStoryById)
+router.post('/', member('story.create'), addStory)
+router.put('/:id', member('story.edit'), updateStory)
+router.delete('/:id', member('story.delete'), removeStory)
 
 router.put('/:id/like', requireAuth, addStoryLike)
 router.delete('/:id/like', requireAuth, removeStoryLike)

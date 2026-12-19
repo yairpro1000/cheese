@@ -1,15 +1,19 @@
 import {userService} from './user.service.js'
 import {logger} from '../../services/logger.service.js'
-import {socketService} from '../../services/socket.service.js'
+import { asyncLocalStorage } from '../../services/als.service.js'
+import { profile, editProfile, setFollowing, setSaved } from './profile.service.js'
+import { startSession } from '../auth/auth.controller.js'
 
 export async function getUser(req, res) {
-    try {
-        const user = await userService.getById(req.params.id)
-        res.send(user)
-    } catch (err) {
-        logger.error('Failed to get user', err)
-        res.status(400).send({ err: 'Failed to get user' })
-    }
+    res.json(await profile(req.params.id, asyncLocalStorage.getStore()?.loggedinUser?._id))
+}
+
+export async function followUser(req, res) {
+    res.json(await setFollowing(req.loggedinUser._id, req.params.id, req.method === 'PUT'))
+}
+
+export async function savePost(req, res) {
+    res.json(await setSaved(req.loggedinUser._id, req.params.id, req.method === 'PUT'))
 }
 
 export async function getUsers(req, res) {
@@ -37,12 +41,6 @@ export async function deleteUser(req, res) {
 }
 
 export async function updateUser(req, res) {
-    try {
-        const user = req.body
-        const savedUser = await userService.update(user)
-        res.send(savedUser)
-    } catch (err) {
-        logger.error('Failed to update user', err)
-        res.status(400).send({ err: 'Failed to update user' })
-    }
+    const user = await editProfile(req.params.id, req.loggedinUser._id, req.body)
+    startSession(res, user, 200)
 }

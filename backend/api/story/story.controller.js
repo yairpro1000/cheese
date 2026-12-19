@@ -2,62 +2,25 @@ import { logger } from '../../services/logger.service.js'
 import { storyService } from './story.service.js'
 
 export async function getStorys(req, res) {
-    try {
-        const filterBy = {
-            txt: req.query.txt || '',
-            sortField: req.query.sortField || '',
-            sortDir: req.query.sortDir || 1,
-            pageIdx: req.query.pageIdx,
-        }
-        const storys = await storyService.query(filterBy)
-        res.json(storys)
-    } catch (err) {
-        logger.error('Failed to get stories', err)
-        res.status(400).send({ err: 'Failed to get storys' })
-    }
+    const { txt = '', sortField, sortDir = 1, pageIdx, authorId, taggedId, savedBy } = req.query
+    const stories = await storyService.query({
+        txt, sortField, sortDir, pageIdx, authorId, taggedId, savedBy, viewerId: req.loggedinUser?._id
+    })
+    res.json(stories)
 }
 
 export async function getStoryById(req, res) {
-    try {
-        const storyId = req.params.id
-        const story = await storyService.getById(storyId)
-        res.json(story)
-    } catch (err) {
-        logger.error('Failed to get story', err)
-        res.status(400).send({ err: 'Failed to get story' })
-    }
+    res.json(await storyService.getById(req.params.id))
 }
 
 export { addStory } from './create-post.js'
 
 export async function updateStory(req, res) {
-    const { loggedinUser, body: story } = req
-    const { _id: userId, isAdmin } = loggedinUser
-
-    if(!isAdmin && story.owner._id !== userId) {
-        res.status(403).send('Not your story...')
-        return
-    }
-
-    try {
-        const updatedStory = await storyService.update(story)
-        res.json(updatedStory)
-    } catch (err) {
-        logger.error('Failed to update story', err)
-        res.status(400).send({ err: 'Failed to update story' })
-    }
+    res.json(await storyService.update(req.params.id, req.loggedinUser._id, req.body))
 }
 
 export async function removeStory(req, res) {
-    try {
-        const storyId = req.params.id
-        const removedId = await storyService.remove(storyId)
-
-        res.send(removedId)
-    } catch (err) {
-        logger.error('Failed to remove story', err)
-        res.status(400).send({ err: 'Failed to remove story' })
-    }
+    res.json(await storyService.remove(req.params.id, req.loggedinUser._id))
 }
 
 export async function addStoryMsg(req, res) {

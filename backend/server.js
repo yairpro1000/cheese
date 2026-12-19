@@ -14,6 +14,7 @@ import { storyRoutes } from './api/story/story.routes.js'
 import { commentRoutes, commentError } from './api/comment/comment.routes.js'
 import { setupSocketAPI } from './services/socket.service.js'
 
+import { resourceError } from './middlewares/resource.middleware.js'
 import { setupAsyncLocalStorage } from './middlewares/setupAls.middleware.js'
 
 const app = express()
@@ -39,10 +40,10 @@ app.use(express.json())
 app.all('*all', setupAsyncLocalStorage)
 
 app.use('/api/auth', authRoutes, authError)
-app.use('/api/user', userRoutes)
+app.use('/api/user', userRoutes, resourceError('profile'))
 app.use('/api/review', reviewRoutes)
 app.use('/api/car', carRoutes)
-app.use('/api/story', storyRoutes, createPostError)
+app.use('/api/story', storyRoutes, createPostError, resourceError('story'))
 app.use('/api/comment', commentRoutes)
 app.use('/api/comment', commentError)
 
