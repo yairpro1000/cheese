@@ -43,7 +43,7 @@ test('seed writes match the story and comment services', async t => {
         }
     }
     assert.deepEqual(await seed.seedMongo({ collection }, { passwordHash: 'test' }),
-        { users: 100, stories: 50, comments: 254 })
+        { users: 103, stories: 50, comments: 254 })
     assert.deepEqual(events, ['seed.preflight.check', 'seed.preflight.passed'])
     const feed = [...rows.story.values()].sort((a, b) => b._id.toString().localeCompare(a._id.toString()))
     assert.deepEqual(feed.map(s => s.media), seed.generateSeed().stories.map(s => s.media))
@@ -80,7 +80,7 @@ test('seed writes match the story and comment services', async t => {
     await seed.seedMongo({ collection }, { passwordHash: 'test', truncate: true })
     assert.deepEqual(events, ['seed.preflight.check',
         ...Array(3).fill(['seed.truncate.start', 'seed.truncate.done']).flat(), 'seed.preflight.passed'])
-    assert.deepEqual(Object.values(rows).map(docs => docs.size), [100, 50, 254])
+    assert.deepEqual(Object.values(rows).map(docs => docs.size), [103, 50, 254])
     assert.ok(Object.values(rows).every(docs => !docs.has('untagged')))
 })
 
@@ -166,6 +166,23 @@ test('gym and people posts mix single photos and distinct five-photo carousels',
         for (const { media } of posts) {
             assert.equal(new Set(media.map(item => item.url)).size, media.length)
             assert.ok(media.every(item => item.type === 'image' && new URL(item.url).hostname === 'images.pexels.com'))
+        }
+    }
+})
+
+test('featured profiles have distinct grids with pinned, tagged and reel content', () => {
+    const { users, stories } = seed.generateSeed()
+    for (const [username, count] of Object.entries({ mia_demo: 15, ben_demo: 12, zoe_demo: 9 })) {
+        const profile = users.find(u => u.username === username)
+        assert.ok(profile.bio && profile.category && profile.website)
+        const grid = stories.filter(s => s.by.username === username)
+        assert.equal(grid.length, count)
+        assert.equal(grid.filter(s => s.isPinned).length, 1)
+        assert.ok(grid.some(s => s.isReel))
+        assert.ok(stories.some(s => s.taggedUsers.some(tag => tag.username === username)))
+        assert.equal(profile.following.length, 14)
+        for (const person of profile.following) {
+            assert.ok(users.find(u => u.username === person.username).followers.some(f => f.username === username))
         }
     }
 })

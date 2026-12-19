@@ -2,12 +2,16 @@
 'use strict'
 
 /*
-  Cheese | 100 fictitious users, 50 posts, and separate comments and replies.
+  Cheese | 100 regular users, 3 demo profiles, 50 posts, and separate comments and replies.
 
   Put this file in backend/ (next to package.json). Node 20+ recommended.
   node cheese-seed-comments.cjs                          # dry run, no DB connection
   node cheese-seed-comments.cjs --json > cheese-preview.json # plain JSON, no IDs or secrets
   node --env-file=.env cheese-seed-comments.cjs --write
+
+  --write --reuse-demo opts the matching Mia Blake, Ben Fox and Zoe Park demo
+  accounts into seed management, keeping IDs and passwords and refreshing
+  profiles, follows, likes and saves. Never combine it with --truncate.
 
   For --write, set MONGO_URL (or MONGODB_URI) and the exact MONGO_DB from
   your backend config. If env-file isn't available, export those variables.
@@ -34,7 +38,7 @@
   Optional: put CHEESE_SEED_PASSWORD in your uncommitted .env before the FIRST
   write to set the stored password for demo users. Otherwise a random,
   unprinted password is used. Passwords are bcrypt-hashed in the starter's
-  'password' field. Login currently skips bcrypt verification.
+  'password' field. Login verifies the stored bcrypt hash.
 
   Top-level records get BSON ObjectIds from MongoDB. Embedded references use
   their real hex strings by default because Cheese's like/unlike uses string
@@ -168,6 +172,67 @@ const locations = [
   { lat: 46.5085, lng: 6.6315, name: 'Ouchy, Lausanne' },
 ]
 
+const demos = [
+  {
+    username: 'mia_demo', fullname: 'Mia Blake', category: 'Personal trainer', isVerified: true,
+    bio: 'Strength sessions in Zürich 🏋️‍♀️\nCoffee first, always.', website: 'https://example.com/mia',
+    posts: [0, 2, 3, 5, 8, 11, 15, 18, 19, 21, 28, 33, 35, 41, 48],
+  },
+  {
+    username: 'ben_demo', fullname: 'Ben Fox', category: 'Photographer', isVerified: true,
+    bio: 'Faces, city walks and light. 📷\nBased in Basel.', website: 'https://example.com/ben',
+    posts: [1, 4, 9, 12, 14, 17, 24, 25, 26, 32, 37, 39],
+  },
+  {
+    username: 'zoe_demo', fullname: 'Zoe Park', category: 'Outdoor creator', isVerified: false,
+    bio: 'Trail days, yoga mats and cold lakes. 🏔️', website: 'https://example.com/zoe',
+    posts: [6, 10, 13, 16, 20, 23, 30, 43, 44],
+  },
+]
+
+// Apply after generation so adding authors does not change the v1 comment keys.
+function addProfiles(users, stories, mini) {
+  const interests = [
+    ['Photographer', 'Street portraits and evening light 📷'],
+    ['Food creator', 'Home cooking and long Sunday lunches.'],
+    ['Travel writer', 'Collecting train tickets and lake views.'],
+    ['Athlete', 'Early runs and late breakfasts.'],
+    ['Artist', 'Color studies and studio notes.'],
+  ]
+  users.forEach((user, i) => {
+    const [category, bio] = interests[i % interests.length]
+    Object.assign(user, { category, bio, website: '', isVerified: false })
+  })
+  const featured = demos.map(({ posts, ...profile }) => ({
+    ...profile, imgUrl: 'https://i.pravatar.cc/150?u=' + profile.username,
+    isAdmin: false, following: [], followers: [], likedStoryIds: [], savedStoryIds: [],
+  }))
+  function follow(a, b) {
+    a.following.push(mini(b))
+    b.followers.push(mini(a))
+  }
+  featured.forEach((user, i) => {
+    for (const other of featured) if (other !== user) follow(user, other)
+    for (const other of users.slice(i * 12, i * 12 + 12)) follow(user, other)
+    for (const other of users.slice(i * 9, i * 9 + 28 + i * 7)) follow(other, user)
+  })
+  users.push(...featured)
+  stories.forEach((story, i) => {
+    const index = demos.findIndex(demo => demo.posts.includes(i))
+    story.isPinned = index >= 0 && demos[index].posts[0] === i
+    story.isReel = story.media[0].type === 'video'
+    story.taggedUsers = []
+    if (index < 0) return
+    story.by = mini(featured[index])
+    for (const root of story.comments) {
+      for (const reply of root.replies) reply.by = story.by
+    }
+    if (demos[index].posts.indexOf(i) % 3 === 0) {
+      story.taggedUsers.push(mini(featured[(index + 1) % featured.length]))
+    }
+  })
+}
+
 function generateDraft(anchor = Date.now(), legacy = false) {
   // Deterministic pseudo-random generator for variety, not for passwords.
   let state = 621209
@@ -282,6 +347,7 @@ function generateDraft(anchor = Date.now(), legacy = false) {
     }
     return story
   })
+  if (!legacy) addProfiles(users, stories, mini)
   return { users, stories }
 }
 
@@ -350,7 +416,7 @@ async function loadBcrypt() {
   }
 }
 
-async function seedMongo(db, { passwordHash, refType = 'string', truncate = false,
+async function seedMongo(db, { passwordHash, refType = 'string', truncate = false, reuseDemo = false,
   userCollection = 'user', storyCollection = 'story', commentCollection = 'comment' }) {
   if (new Set([userCollection, storyCollection, commentCollection]).size !== 3) {
     throw new Error('Use three different collections.')
@@ -358,8 +424,9 @@ async function seedMongo(db, { passwordHash, refType = 'string', truncate = fals
   const userCol = db.collection(userCollection)
   const storyCol = db.collection(storyCollection)
   const commentCol = db.collection(commentCollection)
-  const collections = { dbName: db.databaseName, userCollection, storyCollection, commentCollection, refType, truncate }
+  const collections = { dbName: db.databaseName, userCollection, storyCollection, commentCollection, refType, truncate, reuseDemo }
   console.error(JSON.stringify({ event: 'seed.preflight.check', ...collections }))
+  if (truncate && reuseDemo) throw new Error('Cannot truncate while reusing demo accounts.')
   if (truncate) {
     for (const col of [commentCol, storyCol, userCol]) {
       const target = { dbName: db.databaseName, collection: col.collectionName }
@@ -382,10 +449,18 @@ async function seedMongo(db, { passwordHash, refType = 'string', truncate = fals
   const names = users.map(user => user.username)
   const oldUsers = await userCol.find({
     $or: [{ username: { $in: names } }, { _cheeseSeedKey: { $in: userKeys } }],
-  }, { projection: { username: 1, _cheeseSeedKey: 1 } }).toArray()
+  }, { projection: { username: 1, fullname: 1, isAdmin: 1, _cheeseSeedKey: 1 } }).toArray()
   const keyByName = new Map(names.map((name, i) => [name, userKeys[i]]))
+  const adopted = new Map()
   for (const user of oldUsers) {
     if (keyByName.has(user.username) && user._cheeseSeedKey !== keyByName.get(user.username)) {
+      const demo = demos.find(d => d.username === user.username && d.fullname === user.fullname)
+      const canAdopt = reuseDemo && !!demo && user.isAdmin === false && !user._cheeseSeedKey
+      console.error(JSON.stringify({ event: 'seed.demo.match', username: user.username, reuseDemo, canAdopt }))
+      if (canAdopt && !adopted.has(user.username) && !oldUsers.some(u => u._cheeseSeedKey === keyByName.get(user.username))) {
+        adopted.set(user.username, user._id)
+        continue
+      }
       throw new Error('Unrelated account already uses ' + user.username + '. No seed writes were made.')
     }
   }
@@ -409,12 +484,14 @@ async function seedMongo(db, { passwordHash, refType = 'string', truncate = fals
   // 1. Upsert user profiles first, with NO top-level _id. Read the IDs back.
   await userCol.bulkWrite(users.map(({ following, followers, likedStoryIds, savedStoryIds, ...profile }, i) => ({
     updateOne: {
-      filter: { _cheeseSeedKey: userKeys[i] },
+      filter: adopted.has(profile.username)
+        ? { _id: adopted.get(profile.username), username: profile.username, isAdmin: false, _cheeseSeedKey: { $exists: false } }
+        : { _cheeseSeedKey: userKeys[i] },
       update: {
-        $set: profile,
+        $set: { ...profile, _cheeseSeedKey: userKeys[i] },
         $setOnInsert: { password: passwordHash, following: [], followers: [], likedStoryIds: [], savedStoryIds: [] },
       },
-      upsert: true,
+      upsert: !adopted.has(profile.username),
     },
   })))
   const realUsers = await readSeeded(userCol, userKeys)
@@ -437,7 +514,7 @@ async function seedMongo(db, { passwordHash, refType = 'string', truncate = fals
     updateOne: {
       filter: { _cheeseSeedKey: storyKeys[i] },
       update: {
-        $set: { ...story, by: withUserId(story.by), likedBy: story.likedBy.map(likeUser) },
+        $set: { ...story, by: withUserId(story.by), taggedUsers: story.taggedUsers.map(withUserId), likedBy: story.likedBy.map(likeUser) },
         $setOnInsert: { commentsCount: 0 },
       },
       upsert: true,
@@ -535,6 +612,11 @@ function summarize({ users, stories, comments }) {
 }
 
 async function main(args) {
+  const reuseDemo = args.includes('--reuse-demo')
+  if (reuseDemo) {
+    if (args.length !== 2 || !args.includes('--write')) throw new Error('--reuse-demo requires --write alone.')
+    args = ['--write']
+  }
   const truncate = args.includes('--truncate')
   const mode = args.find(arg => arg !== '--truncate')
   if (truncate && (mode !== '--write' || args.length !== 2 || new Set(args).size !== 2)) {
@@ -545,6 +627,7 @@ async function main(args) {
   }
   if (mode === '--help') {
     console.log('Dry run: node cheese-seed-comments.cjs\nJSON preview: node cheese-seed-comments.cjs --json\nWrite: node --env-file=.env cheese-seed-comments.cjs --write')
+    console.log('Use --write --reuse-demo to refresh the three existing demo profiles without replacing passwords.')
     console.log('Add --truncate to --write to permanently delete ALL documents in the configured user, story and comment collections before seeding.')
     return
   }
@@ -576,7 +659,7 @@ async function main(args) {
   try {
     await client.connect()
     const counts = await seedMongo(client.db(dbName), {
-      passwordHash, refType, truncate,
+      passwordHash, refType, truncate, reuseDemo,
       userCollection: process.env.USER_COLLECTION || 'user',
       storyCollection: process.env.STORY_COLLECTION || 'story',
       commentCollection: process.env.COMMENT_COLLECTION || 'comment',
