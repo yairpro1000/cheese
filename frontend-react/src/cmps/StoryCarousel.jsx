@@ -7,7 +7,7 @@ import 'swiper/css/pagination'
 
 import { AnimatedHeart } from './AnimatedHeart'
 
-export function StoryCarousel({ story, onLike }) {
+export function StoryCarousel({ story, onLike, onImgLoad }) {
     const images = story.imgUrls?.length
         ? story.imgUrls
         : [story.imgUrl]
@@ -34,7 +34,12 @@ export function StoryCarousel({ story, onLike }) {
             >
                 {images.map((img, idx) => (
                     <SwiperSlide key={idx}>
-                        <img src={img} alt={story.txt} />
+                        <img
+                            className="story-img"
+                            src={img}
+                            alt={story.txt}
+                            onLoad={idx === 0 ? onImgLoad : undefined}
+                        />
                     </SwiperSlide>
                 ))}
             </Swiper>

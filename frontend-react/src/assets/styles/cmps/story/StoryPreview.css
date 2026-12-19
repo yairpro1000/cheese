@@ -68,11 +68,23 @@
         }
     }
 
+    .story-content {
+    padding-inline: 12px;
+}
+
+.liked-by {
+    margin-top: 12px;
+
+    a,
+    strong {
+        font-weight: 600;
+    }
+}
+
     /* Mobile */
 
     @media (width < 502px) {
-        .story-header,
-        .story-caption {
+        .story-header {
             padding-inline: 12px;
         }
 

@@ -2,7 +2,7 @@
     position: relative;
 }
 
-.story-preview .swiper {
+.story-carousel .swiper {
     /* Pagination dots */
 
     --swiper-pagination-color: white;

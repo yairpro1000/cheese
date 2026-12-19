@@ -2,14 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, Smile } from 'lucide-react'
 
-export function StoryComments({ story }) {
+export function StoryComments({ story, onOpenDetails }) {
     const [txt, setTxt] = useState('')
-    const [isExpanded, setIsExpanded] = useState(false)
 
     const comments = story.comments || []
-    const displayedComments = isExpanded
-        ? comments
-        : comments.slice(-2)
+    const displayedComments = comments.slice(-2)
 
     return (
         <section className="story-comments">
@@ -17,11 +14,9 @@ export function StoryComments({ story }) {
             {comments.length > 2 && (
                 <button
                     className="toggle-comments-btn"
-                    onClick={() => setIsExpanded(!isExpanded)}
+                    onClick={onOpenDetails}
                 >
-                    {isExpanded
-                        ? 'Hide comments'
-                        : `View all ${comments.length} comments`}
+                    View all {comments.length} comments
                 </button>
             )}
 

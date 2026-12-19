@@ -1,14 +1,26 @@
 .story-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
     margin-top: 12px;
 
-    .action-buttons {
+    button {
         display: flex;
         align-items: center;
-        gap: 16px;
-    }
+        gap: 6px;
 
-    .bookmark-btn {
-        margin-left: auto;
+        padding: 0;
+        margin: 0;
+
+        background: transparent;
+        border: none;
+        color: var(--clr-text);
+
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
     }
 
     svg {
@@ -17,18 +29,14 @@
         stroke-width: 2;
     }
 
-    .likes-count {
-        margin-top: 10px;
-        font-weight: 600;
+    .bookmark-btn {
+        margin-left: auto;
     }
 
-    .like-btn.liked {
+    .like-btn.liked svg {
         color: var(--clr-like);
-
-        svg {
-            fill: currentColor;
-            animation: like-pop 0.3s ease;
-        }
+        fill: currentColor;
+        animation: like-pop 0.3s ease;
     }
 
     @media (width < 502px) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 
-export function Modal({ children, onClose, className = '', title }) {
+export function Modal({ children, onClose, className = '', title, style }) {
     const elDialog = useRef(null)
 
     useEffect(() => {
@@ -19,6 +19,7 @@ export function Modal({ children, onClose, className = '', title }) {
         <dialog
             ref={elDialog}
             className={`modal ${className}`}
+            style={style}
             aria-label={title}
             onClick={onBackdropClick}
             onCancel={onClose}
