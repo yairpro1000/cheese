@@ -7,6 +7,8 @@ import 'swiper/css/pagination'
 
 import { AnimatedHeart } from './AnimatedHeart'
 
+const PLAY_THRESHOLD = 0.7
+
 export function StoryCarousel({ story, onLike, paused = false }) {
     const [heartKey, setHeartKey] = useState(0)
     const media = story.media?.filter(item => item?.url && (item.type === 'image' || item.type === 'video'))
@@ -56,8 +58,29 @@ function StoryVideo({ url, posterUrl, label, paused }) {
     const { isActive } = useSwiperSlide()
 
     useEffect(() => {
-        if (paused || !isActive) videoRef.current.pause()
-    }, [paused, isActive])
+        const video = videoRef.current
+        if (paused || !isActive) {
+            video.pause()
+            return
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.intersectionRatio >= PLAY_THRESHOLD) {
+                video.play().catch(() => {
+                    // Native controls remain available if the browser blocks autoplay.
+                })
+            } else {
+                video.pause()
+            }
+        }, { threshold: PLAY_THRESHOLD })
+
+        observer.observe(video)
+        return () => {
+            observer.disconnect()
+            observer.takeRecords()
+            video.pause()
+        }
+    }, [url, paused, isActive])
 
     return (
         <video
@@ -66,6 +89,8 @@ function StoryVideo({ url, posterUrl, label, paused }) {
             src={url}
             poster={posterUrl}
             aria-label={label}
+            muted
+            loop
             controls
             playsInline
             preload="metadata"
