@@ -24,8 +24,10 @@ export function storyReducer(state = initialState, action) {
             break
         case REMOVE_STORY:
             const lastRemovedStory = state.stories.find(story => story._id === action.storyId)
+                || (state.story?._id === action.storyId ? state.story : null)
             stories = state.stories.filter(story => story._id !== action.storyId)
-            newState = { ...state, stories, lastRemovedStory }
+            newState = { ...state, stories, lastRemovedStory,
+                story: state.story?._id === action.storyId ? null : state.story }
             break
         case ADD_STORY:
             newState = { ...state, stories: [action.story, ...state.stories.filter(s => s._id !== action.story._id)] }

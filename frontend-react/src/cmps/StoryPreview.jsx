@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Ellipsis } from 'lucide-react'
+import { PostOptions } from './PostOptions'
 import { StoryActions } from './StoryActions'
 import { StoryCarousel } from './StoryCarousel'
 import { useStoryLike } from '../hooks/useStoryLike'
@@ -24,9 +24,7 @@ export function StoryPreview({ story, paused }) {
                     <span>{by.username || by.fullname}</span>
                 </Link>
 
-                <button className="more-btn" aria-label="More options">
-                    <Ellipsis />
-                </button>
+                <PostOptions story={story} />
             </header>
 
             <StoryCarousel story={story} onLike={onToggleLike} paused={paused} />

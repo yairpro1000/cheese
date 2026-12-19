@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { loadStory } from '../store/actions/story.actions'
 import { useStoryLike } from '../hooks/useStoryLike'
-import { Ellipsis } from 'lucide-react'
+import { PostOptions } from '../cmps/PostOptions'
 
 import { Modal } from '../cmps/Modal'
 import { StoryCarousel } from '../cmps/StoryCarousel'
@@ -20,17 +20,18 @@ export function StoryDetails() {
         storyModule.stories.find(item => item._id === storyId) ||
         (storyModule.story?._id === storyId ? storyModule.story : null)
     )
+    const removed = useSelector(({ storyModule }) => storyModule.lastRemovedStory?._id === storyId)
     const { isLiked, onToggleLike } = useStoryLike(story)
 
     useEffect(() => {
-        if (story) return
+        if (story || removed) return
         setFailedId(null)
         loadStory(storyId).catch(() => setFailedId(storyId))
-    }, [storyId, story])
+    }, [storyId, story, removed])
 
     const content = story ? renderPost() : (
         <div className="story-status">
-            {failedId === storyId ? (
+            {removed || failedId === storyId ? (
                 <p role="alert">Couldn’t load this post. <Link to="/">Back to feed</Link></p>
             ) : <p role="status">Loading post…</p>}
         </div>
@@ -65,9 +66,10 @@ export function StoryDetails() {
                             <span>{by.username || by.fullname}</span>
                         </Link>
 
-                        <button aria-label="More options">
-                            <Ellipsis />
-                        </button>
+                        <PostOptions story={story} onDeleted={() => {
+                            if (location.state?.backgroundLocation) navigate(-1)
+                            else navigate('/', { replace: true })
+                        }} />
                     </header>
 
                     <StoryComments key={story._id} story={story} inputRef={inputRef}>

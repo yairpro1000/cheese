@@ -25,8 +25,9 @@ export async function loadStory(storyId) {
 
 export async function removeStory(storyId) {
     try {
-        await storyService.remove(storyId)
+        const result = await storyService.remove(storyId)
         store.dispatch(getCmdRemoveStory(storyId))
+        return result
     } catch (err) {
         console.log('Cannot remove story', err)
         throw err

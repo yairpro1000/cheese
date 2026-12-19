@@ -1,0 +1,27 @@
+.modal.post-options, .modal.profile-dialog {
+    width: min(92vw, 400px);
+    margin: auto;
+    color: var(--clr-text);
+    box-shadow: 0 20px 60px #0002;
+}
+.post-options h2, .profile-dialog h2 { text-align: center; font-size: 1.1rem; margin: 0; padding: 18px; }
+.post-options .modal-content > button:not(.close-btn) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    background: var(--clr-bg);
+    color: inherit;
+    font: inherit;
+    padding: 15px;
+    margin: 0;
+    border-top: 1px solid var(--clr-border);
+    width: 100%;
+}
+.post-options .modal-content > button:not(.close-btn):hover { background: var(--clr-hover); }
+.post-options .modal-content > button.danger:not(.close-btn), .post-options [role=alert] { color: #d81c42; font-weight: 600; }
+.post-options .modal-content > button.primary:not(.close-btn) { color: #185dce; font-weight: 600; }
+.post-options button svg { width: 18px; height: 18px; }
+.post-options p { padding: 0 24px 20px; color: var(--clr-text-secondary); text-align: center; }
+.post-options :is(textarea,input) { width: calc(100% - 32px); font: inherit; margin: 0 16px 14px; padding: 10px; border: 1px solid var(--clr-border); border-radius: 8px; }
+.post-options textarea { resize: vertical; min-height: 140px; }
