@@ -1,4 +1,4 @@
-.modal.story-details-modal .story-comments {
+.story-details-view .story-comments {
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -51,7 +51,7 @@
     }
 }
 
-.modal.story-details-modal .story-info .comment-form {
+.story-details-view .story-info .comment-form {
     padding: 12px 16px;
     border-top: 1px solid var(--clr-border);
 

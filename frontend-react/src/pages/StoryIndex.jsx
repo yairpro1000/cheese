@@ -6,7 +6,7 @@ import { showErrorMsg } from '../services/event-bus.service'
 import { storyService } from '../services/story'
 import { StoryList } from '../cmps/StoryList'
 
-export function StoryIndex() {
+export function StoryIndex({ paused }) {
     const stories = useSelector(state => state.storyModule.stories)
 
     useEffect(() => {
@@ -16,7 +16,7 @@ export function StoryIndex() {
 
     return (
         <section className="story-index">
-            <StoryList stories={stories} />
+            <StoryList stories={stories} paused={paused} />
         </section>
     )
 }

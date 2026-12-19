@@ -32,7 +32,11 @@ export function storyReducer(state = initialState, action) {
             break
         case UPDATE_STORY:
             stories = state.stories.map(story => (story._id === action.story._id) ? action.story : story)
-            newState = { ...state, stories }
+            newState = {
+                ...state,
+                stories,
+                story: state.story?._id === action.story._id ? action.story : state.story
+            }
             break
         case ADD_COMMENT:
             const { comment, commentsCount } = action

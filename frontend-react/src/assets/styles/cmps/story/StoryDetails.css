@@ -1,4 +1,4 @@
-.modal.story-details-modal {
+.story-details-view:is(.modal, .story-details-page) {
     --panel-width: 405px;
     --media-ratio: 0.75;
 
@@ -21,6 +21,13 @@
     margin: auto;
     border-radius: 16px;
     overflow: hidden;
+
+    .story-status {
+        display: grid;
+        place-items: center;
+        height: 100%;
+        & a { color: var(--clr-link); }
+    }
 
     .modal-content {
         height: 100%;
@@ -145,5 +152,23 @@
         }
         .story-header { padding-right: 48px; }
         .close-btn { background: rgb(0 0 0 / 50%); border-radius: 50%; }
+    }
+}
+
+.story-details-view.story-details-page {
+    --available-width: calc(100vw - var(--sidebar-width) - 48px);
+    margin: 32px auto;
+    border: 1px solid var(--clr-border);
+
+    @media (width < 810px) {
+        width: 100%;
+        margin: 0;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+    }
+
+    @media (width < 768px) {
+        height: calc(100dvh - 106px);
     }
 }

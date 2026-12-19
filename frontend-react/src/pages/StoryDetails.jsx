@@ -1,43 +1,91 @@
-import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { loadStory } from '../store/actions/story.actions'
+import { useStoryLike } from '../hooks/useStoryLike'
+import { Ellipsis } from 'lucide-react'
 
-import { showSuccessMsg, showErrorMsg } from '../services/event-bus.service'
-import { loadStory, addStoryMsg } from '../store/actions/story.actions'
-
+import { Modal } from '../cmps/Modal'
+import { StoryCarousel } from '../cmps/StoryCarousel'
+import { StoryActions } from '../cmps/StoryActions'
+import { StoryComments } from '../cmps/StoryComments'
 
 export function StoryDetails() {
+    const { storyId } = useParams()
+    const location = useLocation()
+    const navigate = useNavigate()
+    const inputRef = useRef(null)
+    const [failedId, setFailedId] = useState(null)
+    const story = useSelector(({ storyModule }) =>
+        storyModule.stories.find(item => item._id === storyId) ||
+        (storyModule.story?._id === storyId ? storyModule.story : null)
+    )
+    const { isLiked, onToggleLike } = useStoryLike(story)
 
-  const {storyId} = useParams()
-  const story = useSelector(storeState => storeState.storyModule.story)
+    useEffect(() => {
+        if (story) return
+        setFailedId(null)
+        loadStory(storyId).catch(() => setFailedId(storyId))
+    }, [storyId, story])
 
-  useEffect(() => {
-    loadStory(storyId)
-  }, [storyId])
+    const content = story ? renderPost() : (
+        <div className="story-status">
+            {failedId === storyId ? (
+                <p role="alert">Couldn’t load this post. <Link to="/">Back to feed</Link></p>
+            ) : <p role="status">Loading post…</p>}
+        </div>
+    )
 
-  async function onAddStoryMsg(storyId) {
-    try {
-        await addStoryMsg(storyId, 'bla bla ' + parseInt(Math.random()*10))
-        showSuccessMsg(`Story msg added`)
-    } catch (err) {
-        showErrorMsg('Cannot add story msg')
-    }        
+    if (location.state?.backgroundLocation) {
+        return (
+            <Modal title="Post details" className="story-details-view" onClose={() => navigate(-1)}>
+                {content}
+            </Modal>
+        )
+    }
 
-}
+    return <section className="story-details-view story-details-page">{content}</section>
 
-  return (
-    <section className="story-details">
-      <Link to="/story">Back to list</Link>
-      <h1>Story Details</h1>
-      {story && <div>
-        <h3>{story.vendor}</h3>
-        <h4>{story.speed} KMH</h4>
-        <pre> {JSON.stringify(story, null, 2)} </pre>
-      </div>
-      }
-      <button onClick={() => { onAddStoryMsg(story._id) }}>Add story msg</button>
+    function renderPost() {
+        const { by, likedBy = [] } = story
+        const posted = new Date(story.createdAt || parseInt(story._id.slice(0, 8), 16) * 1000)
 
-    </section>
-  )
+        return (
+            <article className="story-details">
+
+                <section className="story-media">
+                    <StoryCarousel story={story} onLike={onToggleLike} />
+                </section>
+
+                <section className="story-info">
+
+                    <header className="story-header">
+                        <Link to={`/user/${by._id}`}>
+                            <img src={by.imgUrl} alt="" />
+                            <span>{by.username || by.fullname}</span>
+                        </Link>
+
+                        <button aria-label="More options">
+                            <Ellipsis />
+                        </button>
+                    </header>
+
+                    <StoryComments key={story._id} story={story} inputRef={inputRef}>
+                        <StoryActions
+                            story={story}
+                            isLiked={isLiked}
+                            onToggleLike={onToggleLike}
+                            onOpenDetails={() => inputRef.current.focus()}
+                        />
+                        <div className="story-stats">
+                            <strong>{likedBy.length} {likedBy.length === 1 ? 'like' : 'likes'}</strong>
+                            <time>{posted.toLocaleDateString(undefined, { dateStyle: 'medium' })}</time>
+                        </div>
+                    </StoryComments>
+
+                </section>
+
+            </article>
+        )
+    }
 }

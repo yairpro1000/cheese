@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { CreatePostModal } from './cmps/CreatePostModal'
 import { showSuccessMsg } from './services/event-bus.service'
-import { Routes, Route, useNavigate } from 'react-router'
+import { Routes, Route, useLocation, useNavigate } from 'react-router'
 
 import { AboutUs, AboutTeam, AboutVision } from './pages/AboutUs'
 import { CarIndex } from './pages/CarIndex.jsx'
@@ -26,6 +26,9 @@ export function RootCmp() {
     const [creating, setCreating] = useState(false)
     const user = useSelector(state => state.userModule.user)
     const navigate = useNavigate()
+    const location = useLocation()
+    const backgroundLocation = location.state?.backgroundLocation
+    const feedPaused = !!backgroundLocation || creating
 
     function onShared() {
         setCreating(false)
@@ -44,15 +47,15 @@ export function RootCmp() {
             <UserMsg />
 
             <main>
-                <Routes>
-                    <Route path="" element={<StoryIndex />} />
+                <Routes location={backgroundLocation || location}>
+                    <Route path="" element={<StoryIndex paused={feedPaused} />} />
                     <Route path="about" element={<AboutUs />}>
                         <Route path="team" element={<AboutTeam />} />
                         <Route path="vision" element={<AboutVision />} />
                     </Route>
                     <Route path="car" element={<CarIndex />} />
                     <Route path="car/:carId" element={<CarDetails />} />
-                    <Route path="story" element={<StoryIndex />} />
+                    <Route path="story" element={<StoryIndex paused={feedPaused} />} />
                     <Route path="story/:storyId" element={<StoryDetails />} />
                     <Route path="user/:id" element={<UserDetails />} />
                     <Route path="review" element={<ReviewIndex />} />
@@ -63,6 +66,11 @@ export function RootCmp() {
                         <Route path="signup" element={<Signup />} />
                     </Route>
                 </Routes>
+                {backgroundLocation && (
+                    <Routes>
+                        <Route path="story/:storyId" element={<StoryDetails />} />
+                    </Routes>
+                )}
             </main>
             {/* <AppFooter /> */}
         </div>
