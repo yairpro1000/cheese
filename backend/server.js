@@ -7,8 +7,6 @@ import cookieParser from 'cookie-parser'
 import { authError } from './api/auth/auth.controller.js'
 import { authRoutes } from './api/auth/auth.routes.js'
 import { userRoutes } from './api/user/user.routes.js'
-import { reviewRoutes } from './api/review/review.routes.js'
-import { carRoutes } from './api/car/car.routes.js'
 import { createPostError } from './api/story/create-post.js'
 import { storyRoutes } from './api/story/story.routes.js'
 import { commentService } from './api/comment/comment.service.js'
@@ -42,18 +40,11 @@ app.all('*all', setupAsyncLocalStorage)
 
 app.use('/api/auth', authRoutes, authError)
 app.use('/api/user', userRoutes, resourceError('profile'))
-app.use('/api/review', reviewRoutes)
-app.use('/api/car', carRoutes)
 app.use('/api/story', storyRoutes, createPostError, resourceError('story'))
 app.use('/api/comment', commentRoutes)
 app.use('/api/comment', commentError)
 
 setupSocketAPI(server)
-
-// Make every unhandled server-side-route match index.html
-// so when requesting http://localhost:3030/unhandled-route... 
-// it will still serve the index.html file
-// and allow vue/react-router to take it from there
 
 app.get('/*all', (req, res) => {
     res.sendFile(path.resolve('public/index.html'))

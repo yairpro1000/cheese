@@ -1,6 +1,6 @@
 import { storyService } from '../../services/story'
 import { store } from '../store'
-import { ADD_STORY, REMOVE_STORY, LOAD_STORIES, SET_STORIES, STORIES_FAILED, SET_STORY, UPDATE_STORY, ADD_STORY_MSG } from '../reducers/story.reducer'
+import { ADD_STORY, REMOVE_STORY, LOAD_STORIES, SET_STORIES, STORIES_FAILED, SET_STORY, UPDATE_STORY } from '../reducers/story.reducer'
 
 let requestId = 0
 
@@ -62,17 +62,6 @@ export async function updateStory(story) {
     }
 }
 
-export async function addStoryMsg(storyId, txt) {
-    try {
-        const msg = await storyService.addStoryMsg(storyId, txt)
-        store.dispatch(getCmdAddStoryMsg(msg))
-        return msg
-    } catch (err) {
-        console.log('Cannot add story msg', err)
-        throw err
-    }
-}
-
 export async function addStoryLike(storyId) {
     try {
         const story = await storyService.addStoryLike(storyId)
@@ -120,22 +109,4 @@ function getCmdUpdateStory(story) {
         type: UPDATE_STORY,
         story
     }
-}
-function getCmdAddStoryMsg(msg) {
-    return {
-        type: ADD_STORY_MSG,
-        msg
-    }
-}
-
-// unitTestActions()
-async function unitTestActions() {
-    await loadMoreStories(true)
-    await addStory(storieservice.getEmptyStory())
-    await updateStory({
-        _id: 'm1oC7',
-        vendor: 'Story-Good',
-    })
-    await removeStory('m1oC7')
-    // TODO unit test addStoryMsg
 }

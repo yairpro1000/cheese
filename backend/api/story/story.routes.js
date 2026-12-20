@@ -3,7 +3,7 @@ import express from 'express'
 import { requireAuth } from '../../middlewares/requireAuth.middleware.js'
 import { member, requestLog } from '../../middlewares/resource.middleware.js'
 
-import { getStorys, getStoryById, addStory, updateStory, removeStory, addStoryMsg, removeStoryMsg, addStoryLike, removeStoryLike } from './story.controller.js'
+import { getStorys, getStoryById, addStory, updateStory, removeStory, addStoryLike, removeStoryLike } from './story.controller.js'
 
 const router = express.Router()
 
@@ -20,7 +20,5 @@ router.delete('/:id', member('story.delete'), removeStory)
 router.put('/:id/like', requireAuth, addStoryLike)
 router.delete('/:id/like', requireAuth, removeStoryLike)
 
-router.post('/:id/msg', requireAuth, addStoryMsg)
-router.delete('/:id/msg/:msgId', requireAuth, removeStoryMsg)
 
 export const storyRoutes = router

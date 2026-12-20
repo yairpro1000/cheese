@@ -8,9 +8,4 @@ export default defineConfig({
 		outDir: '../backend/public',
 		emptyOutDir: true,
 	},
-	// If we want to build a local version (that uses local services)
-	// define: {
-	// 	'process.env.VITE_LOCAL': 'true'
-	// }
-
 })

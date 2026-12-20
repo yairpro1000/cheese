@@ -1,5 +1,5 @@
 {
-    "name": "server",
+    "name": "cheese-api",
     "version": "1.0.0",
     "description": "production ready server",
     "main": "server.js",

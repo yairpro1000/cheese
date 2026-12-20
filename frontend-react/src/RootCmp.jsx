@@ -5,18 +5,11 @@ import { showSuccessMsg } from './services/event-bus.service'
 import { Routes, Route, Navigate, useLocation, useNavigate, useMatch } from 'react-router'
 
 import { AboutUs } from './pages/AboutUs'
-import { CarIndex } from './pages/CarIndex.jsx'
 import { StoryIndex } from './pages/StoryIndex.jsx'
-import { ReviewIndex } from './pages/ReviewIndex.jsx'
 import { ChatApp } from './pages/Chat.jsx'
-import { AdminIndex } from './pages/AdminIndex.jsx'
-
-import { CarDetails } from './pages/CarDetails'
 import { StoryDetails } from './pages/StoryDetails'
 import { UserDetails } from './pages/UserDetails'
 
-// import { AppHeader } from './cmps/AppHeader'
-// import { AppFooter } from './cmps/AppFooter'
 import { AppSidebar } from './cmps/AppSidebar'
 import { UserMsg } from './cmps/UserMsg.jsx'
 import { LoginSignup } from './pages/LoginSignup.jsx'
@@ -50,7 +43,6 @@ export function RootCmp() {
 
     return (
         <div className="main-container">
-            {/* <AppHeader /> */}
             <AppSidebar onCreate={() => setCreating(true)} />
             {creating && user && (
                 <CreatePostModal user={user} onClose={() => setCreating(false)} onShared={onShared} />
@@ -61,14 +53,11 @@ export function RootCmp() {
                 <Routes location={backgroundLocation || location}>
                     <Route path="" element={<StoryIndex paused={feedPaused} />} />
                     <Route path="about" element={<AboutUs />} />
-                    <Route path="car" element={<CarIndex />} />
-                    <Route path="car/:carId" element={<CarDetails />} />
                     <Route path="story" element={<StoryIndex paused={feedPaused} />} />
                     <Route path="story/:storyId" element={<StoryDetails />} />
                     <Route path="user/:id" element={<UserDetails covered={!!backgroundLocation} />} />
-                    <Route path="review" element={<ReviewIndex />} />
                     <Route path="chat" element={<ChatApp />} />
-                    <Route path="admin" element={<AdminIndex />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
                 {backgroundLocation && (
                     <Routes>
@@ -76,9 +65,6 @@ export function RootCmp() {
                     </Routes>
                 )}
             </main>
-            {/* <AppFooter /> */}
         </div>
     )
 }
-
-

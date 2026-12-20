@@ -25,35 +25,6 @@ export async function removeStory(req, res) {
     res.json(await storyService.remove(req.params.id, req.loggedinUser._id))
 }
 
-export async function addStoryMsg(req, res) {
-    const { loggedinUser } = req
-
-    try {
-        const storyId = req.params.id
-        const msg = {
-            txt: req.body.txt,
-            by: loggedinUser,
-        }
-        const savedMsg = await storyService.addStoryMsg(storyId, msg)
-        res.json(savedMsg)
-    } catch (err) {
-        logger.error('Failed to add story msg', err)
-        res.status(400).send({ err: 'Failed to add story msg' })
-    }
-}
-
-export async function removeStoryMsg(req, res) {
-    try {
-        const { id: storyId, msgId } = req.params
-
-        const removedId = await storyService.removeStoryMsg(storyId, msgId)
-        res.send(removedId)
-    } catch (err) {
-        logger.error('Failed to remove story msg', err)
-        res.status(400).send({ err: 'Failed to remove story msg' })
-    }
-}
-
 export async function addStoryLike(req, res) {
     const { loggedinUser } = req
     const storyId = req.params.id

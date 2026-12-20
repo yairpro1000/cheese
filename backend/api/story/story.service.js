@@ -1,7 +1,6 @@
 import { ObjectId } from 'mongodb'
 
 import { logger } from '../../services/logger.service.js'
-import { makeId } from '../../services/util.service.js'
 import { dbService } from '../../services/db.service.js'
 import { fail, objectId } from '../../middlewares/resource.middleware.js'
 
@@ -13,8 +12,6 @@ export const storyService = {
     getById,
     add,
     update,
-    addStoryMsg,
-    removeStoryMsg,
     addStoryLike,
     removeStoryLike,
 }
@@ -124,35 +121,6 @@ async function add(story) {
         return { ...story, _id: insertedId }
     } catch (err) {
         logger.error('story.create.insert.failed', { reason: err.message })
-        throw err
-    }
-}
-
-async function addStoryMsg(storyId, msg) {
-    try {
-        const criteria = { _id: ObjectId.createFromHexString(storyId) }
-        msg.id = makeId()
-
-        const collection = await dbService.getCollection('story')
-        await collection.updateOne(criteria, { $push: { msgs: msg } })
-
-        return msg
-    } catch (err) {
-        logger.error(`cannot add story msg ${storyId}`, err)
-        throw err
-    }
-}
-
-async function removeStoryMsg(storyId, msgId) {
-    try {
-        const criteria = { _id: ObjectId.createFromHexString(storyId) }
-
-        const collection = await dbService.getCollection('story')
-        await collection.updateOne(criteria, { $pull: { msgs: { id: msgId } } })
-
-        return msgId
-    } catch (err) {
-        logger.error(`cannot remove story msg ${storyId}`, err)
         throw err
     }
 }
