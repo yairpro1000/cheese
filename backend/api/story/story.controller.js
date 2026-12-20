@@ -1,9 +1,11 @@
+import { readPage } from '../../services/pagination.service.js'
 import { logger } from '../../services/logger.service.js'
 import { storyService } from './story.service.js'
 
 export async function getStorys(req, res) {
     const { txt = '', sortField, sortDir = 1, pageIdx, authorId, taggedId, savedBy } = req.query
     const stories = await storyService.query({
+        page: readPage('story', req.query),
         txt, sortField, sortDir, pageIdx, authorId, taggedId, savedBy, viewerId: req.loggedinUser?._id
     })
     res.json(stories)

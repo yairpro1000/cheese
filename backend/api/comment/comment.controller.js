@@ -1,3 +1,4 @@
+import { readPage } from '../../services/pagination.service.js'
 import { ObjectId } from 'mongodb'
 import { commentService } from './comment.service.js'
 import { logger } from '../../services/logger.service.js'
@@ -13,8 +14,8 @@ function validateId(id, field) {
 export async function getComments(req, res) {
     const { storyId } = req.query
     validateId(storyId, 'story ID')
-    const comments = await commentService.query({ storyId })
-    logger.info('comment.loaded', { storyId, count: comments.length })
+    const comments = await commentService.query({ storyId, page: readPage('comment', req.query) })
+    logger.info('comment.loaded', { storyId, count: comments.items?.length ?? comments.length })
     res.json(comments)
 }
 

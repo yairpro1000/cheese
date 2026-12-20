@@ -4,8 +4,17 @@ import { logger } from '../../services/logger.service.js'
 
 export const commentService = {
     query,
+    ensureIndex,
     add,
     setLike
+}
+
+async function ensureIndex() {
+    const keys = { storyId: 1, parentCommentId: 1, createdAt: -1, _id: -1 }
+    logger.info('comment.index.check', { keys })
+    const collection = await dbService.getCollection('comment')
+    const name = await collection.createIndex(keys)
+    logger.info('comment.index.ready', { name })
 }
 
 async function query(filterBy) {
@@ -15,6 +24,8 @@ async function query(filterBy) {
         const criteria = {
             storyId: ObjectId.createFromHexString(filterBy.storyId)
         }
+
+        if (filterBy.page) return await queryThreads(collection, criteria.storyId, filterBy.page)
 
         const comments = await collection
             .find(criteria)
@@ -26,6 +37,29 @@ async function query(filterBy) {
         logger.error('Cannot find comments', err)
         throw err
     }
+}
+
+async function queryThreads(collection, storyId, { limit, before, createdAt }) {
+    const criteria = { storyId, parentCommentId: null }
+    if (before) {
+        criteria.$or = [
+            { createdAt: { $lt: createdAt } },
+            { createdAt, _id: { $lt: before } }
+        ]
+    }
+    const rows = await collection.find(criteria).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).toArray()
+    const roots = rows.slice(0, limit)
+    const last = roots.at(-1)
+    const nextCursor = rows.length > limit ? last.createdAt + '_' + last._id : null
+    logger.info('comment.page.replies.check', { storyId, roots: roots.length })
+    const replies = roots.length ? await collection.find({
+        storyId, parentCommentId: { $in: roots.map(root => root._id) }
+    }).toArray() : []
+    logger.info('comment.page.loaded', {
+        storyId, roots: roots.length, replies: replies.length, hasMore: !!nextCursor,
+        branch: roots.length ? 'threads' : 'empty'
+    })
+    return { items: [...roots, ...replies], nextCursor }
 }
 
 async function add(comment) {

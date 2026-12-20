@@ -11,6 +11,7 @@ import { reviewRoutes } from './api/review/review.routes.js'
 import { carRoutes } from './api/car/car.routes.js'
 import { createPostError } from './api/story/create-post.js'
 import { storyRoutes } from './api/story/story.routes.js'
+import { commentService } from './api/comment/comment.service.js'
 import { commentRoutes, commentError } from './api/comment/comment.routes.js'
 import { setupSocketAPI } from './services/socket.service.js'
 
@@ -62,5 +63,8 @@ import { logger } from './services/logger.service.js'
 const port = process.env.PORT || 3030
 
 server.listen(port, () => {
+    commentService.ensureIndex().catch(err => {
+        logger.error('comment.index.failed', { reason: err.message, fallback: 'continue without index' })
+    })
     logger.info('Server is running on port: ' + port)
 })

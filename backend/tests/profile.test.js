@@ -7,6 +7,8 @@ import { ObjectId, MongoClient } from 'mongodb'
 import { dbService } from '../services/db.service.js'
 import { logger } from '../services/logger.service.js'
 import { authService } from '../api/auth/auth.service.js'
+import { commentRoutes, commentError } from '../api/comment/comment.routes.js'
+import { commentService } from '../api/comment/comment.service.js'
 import { storyRoutes } from '../api/story/story.routes.js'
 import { userRoutes } from '../api/user/user.routes.js'
 import { resourceError } from '../middlewares/resource.middleware.js'
@@ -21,6 +23,7 @@ async function fixture(t) {
     const origin = 'http://localhost:5173'
     const app = express()
     app.use(cors({ origin, credentials: true }), cookieParser(), express.json(), setupAsyncLocalStorage)
+    app.use('/comment', commentRoutes, commentError)
     app.use('/story', storyRoutes, resourceError('story'))
     app.use('/user', userRoutes, resourceError('profile'))
     const server = app.listen(0, '127.0.0.1')
@@ -119,3 +122,73 @@ test('profile and post lifecycle in a disposable Mongo database', { skip: !proce
     assert.equal(await users.countDocuments({ savedStoryIds: post }), 0)
     assert.ok(logs.some(l => l.event === 'story.cleanup.done'))
 })
+
+test('pagination rejects malformed input and logs query failures with CORS', async t => {
+    const { request, logs } = await fixture(t)
+    const comments = '/comment?storyId=' + new ObjectId()
+    t.mock.method(dbService, 'getCollection', async () => { throw Error('Database unavailable') })
+    for (const path of ['/story?limit=0', '/story?limit=51', '/story?limit=1&cursor=bad',
+        '/story?limit=5&authorId=x', '/story?limit=2&pageIdx=1',
+        comments + '&limit=1.5', comments + '&limit=10&cursor=bad']) {
+        const { error } = await request('GET', path, null, 400)
+        assert.ok(logs.some(log => log.event === 'page.rejected' && log.reason === error))
+    }
+    for (const path of ['/story?limit=5', comments + '&limit=10']) {
+        const start = logs.length
+        await request('GET', path, null, 500)
+        assert.ok(logs.slice(start).some(log => log.reason === 'Database unavailable'))
+    }
+})
+
+test('feed and thread cursors preserve ordering across inserts and timestamp ties',
+    { skip: !process.env.PROFILE_TEST_URL }, async t => {
+        const client = new MongoClient(process.env.PROFILE_TEST_URL, { serverSelectionTimeoutMS: 3000 })
+        const db = client.db('cheese_pages_test_' + new ObjectId())
+        t.after(async () => { try { await db.dropDatabase() } finally { await client.close() } })
+        t.mock.method(dbService, 'getCollection', async name => db.collection(name))
+        const { request, logs } = await fixture(t)
+        const get = path => request('GET', path, null, 200)
+        const stories = db.collection('story')
+        const comments = db.collection('comment')
+        await commentService.ensureIndex()
+        assert.ok(logs.some(log => log.event === 'comment.index.ready'))
+        const rows = Array.from({ length: 50 }, () => ({ _id: new ObjectId(), txt: 'Post' }))
+        await stories.insertMany(rows)
+        const ids = []
+        let cursor = null
+        do {
+            const page = await get('/story?limit=5' + (cursor ? '&cursor=' + cursor : ''))
+            assert.equal(page.items.length, 5)
+            ids.push(...page.items.map(item => item._id))
+            if (!cursor) await stories.insertOne({ txt: 'New post' })
+            cursor = page.nextCursor
+            assert.ok(ids.length <= 50)
+        } while (cursor)
+        assert.deepEqual(ids, rows.map(row => String(row._id)).reverse())
+        assert.equal((await get('/story')).length, 51)
+
+        const storyId = rows[0]._id
+        const path = '/comment?storyId=' + storyId
+        const roots = Array.from({ length: 12 }, (_, i) => ({
+            storyId, _id: new ObjectId(), parentCommentId: null, createdAt: i ? 100 : 90
+        }))
+        await comments.insertMany(roots)
+        await comments.insertMany(roots.map(root => ({ storyId, parentCommentId: root._id, createdAt: 101 })))
+        assert.equal((await get(path)).length, 24)
+        const first = await get(path + '&limit=10')
+        await comments.insertOne({ storyId, parentCommentId: null, createdAt: 102 })
+        const second = await get(path + '&limit=10&cursor=' + first.nextCursor)
+        assert.equal(second.nextCursor, null)
+        assert.equal(first.items.length, 20)
+        assert.equal(second.items.length, 4)
+        for (const { items } of [first, second]) {
+            const parents = items.filter(item => !item.parentCommentId).map(item => item._id)
+            const replies = items.filter(item => item.parentCommentId).map(item => item.parentCommentId)
+            assert.deepEqual(replies.sort(), parents.sort())
+        }
+        assert.deepEqual([...first.items, ...second.items].filter(item => !item.parentCommentId).map(item => item._id),
+            roots.map(root => String(root._id)).reverse())
+        assert.deepEqual(await get('/comment?storyId=' + new ObjectId() + '&limit=10'), { items: [], nextCursor: null })
+        assert.ok(logs.some(log => log.event === 'comment.page.loaded' && log.branch === 'empty'))
+        assert.ok(logs.some(log => log.event === 'story.page.loaded' && !log.hasMore))
+    })

@@ -25,8 +25,16 @@ async function query(filterBy = { txt: '' }) {
         const sort = _buildSort(filterBy)
 
         const collection = await dbService.getCollection('story')
-        var storyCursor = await collection.find(criteria, { sort })
-        // var storyCursor = await collection.find({})
+        const { page } = filterBy
+        if (page?.before) criteria._id = { $lt: page.before }
+        const storyCursor = collection.find(criteria, { sort })
+        if (page) {
+            const rows = await storyCursor.limit(page.limit + 1).toArray()
+            const items = rows.slice(0, page.limit)
+            const hasMore = rows.length > page.limit
+            logger.info('story.page.loaded', { count: items.length, hasMore })
+            return { items, nextCursor: hasMore ? String(items.at(-1)._id) : null }
+        }
 
         if (filterBy.pageIdx !== undefined) {
             storyCursor.skip(filterBy.pageIdx * PAGE_SIZE).limit(PAGE_SIZE)
