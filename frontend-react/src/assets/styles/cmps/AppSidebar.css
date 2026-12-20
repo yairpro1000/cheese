@@ -115,6 +115,12 @@
         }
     }
 
+    .about-btn.active svg {
+        stroke: var(--clr-bg);
+
+        & circle { stroke: currentColor; }
+    }
+
     /* Icons */
 
     & svg,
@@ -254,9 +260,10 @@
         }
 
         .sidebar-bottom {
-            margin: 0 40px 0 auto;
+            display: flex;
+            margin: 0 44px 0 auto;
 
-            > :is(button, a) { padding: 10px; }
+            > :is(button, a) { width: 44px; padding: 10px; }
             & span { display: none; }
         }
     }

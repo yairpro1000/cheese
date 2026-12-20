@@ -17,7 +17,7 @@ import {
     Plus,
     LogOut,
     LogIn,
-    // Camera
+    Info,
 } from 'lucide-react'
 
 export function AppSidebar({ onCreate }) {
@@ -98,6 +98,10 @@ export function AppSidebar({ onCreate }) {
             </nav>
 
             <div className="sidebar-bottom">
+                <NavLink to="/about" className="about-btn" aria-label="About" title="About">
+                    <Info />
+                    <span>About</span>
+                </NavLink>
                 {user ? (
                     <button onClick={onLogout} aria-label="Log out">
                         <LogOut />

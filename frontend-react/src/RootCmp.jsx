@@ -4,7 +4,7 @@ import { CreatePostModal } from './cmps/CreatePostModal'
 import { showSuccessMsg } from './services/event-bus.service'
 import { Routes, Route, Navigate, useLocation, useNavigate, useMatch } from 'react-router'
 
-import { AboutUs, AboutTeam, AboutVision } from './pages/AboutUs'
+import { AboutUs } from './pages/AboutUs'
 import { CarIndex } from './pages/CarIndex.jsx'
 import { StoryIndex } from './pages/StoryIndex.jsx'
 import { ReviewIndex } from './pages/ReviewIndex.jsx'
@@ -60,10 +60,7 @@ export function RootCmp() {
             <main>
                 <Routes location={backgroundLocation || location}>
                     <Route path="" element={<StoryIndex paused={feedPaused} />} />
-                    <Route path="about" element={<AboutUs />}>
-                        <Route path="team" element={<AboutTeam />} />
-                        <Route path="vision" element={<AboutVision />} />
-                    </Route>
+                    <Route path="about" element={<AboutUs />} />
                     <Route path="car" element={<CarIndex />} />
                     <Route path="car/:carId" element={<CarDetails />} />
                     <Route path="story" element={<StoryIndex paused={feedPaused} />} />

@@ -1,157 +1,29 @@
-import React, { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { MapPin } from 'lucide-react'
+import logo from '../assets/imgs/cheese-color-logo-only.png'
+import blausee from '../assets/imgs/me_blausee.jpeg'
 
 export function AboutUs() {
-    const [count, setCount] = useState(100)
-
-    function onTellMeMore() {
-        console.log('Telling you more')
-    }
     return (
-        <section>
-            <h2>About Us</h2>
-            <nav>
-                <NavLink to="team">Team</NavLink> |
-                <NavLink to="vision">Vision</NavLink>
-            </nav>
+        <article className="about-cheese">
+            <header>
+                <img src={logo} alt="" />
+                <h1>Cheese</h1>
+            </header>
+
+            <div className="about-project">
+                <p>I built Cheese as my final project at Coding Academy. It’s a place to share photos and videos, follow friends, and catch up in the comments.</p>
+                <p>I named it Cheese for that familiar “Say cheese!” just before the camera clicks. The name is also a little tribute to Switzerland, a country I love and now call home.</p>
+            </div>
+
+            <figure>
+                <img src={blausee} alt="Yair at Lake Blausee in Switzerland" width="954" height="1176" />
+                <figcaption><MapPin size={15} aria-hidden="true" /> Blausee, Switzerland</figcaption>
+            </figure>
+
             <section>
-                <Outlet />
+                <h2>Hi, I’m Yair.</h2>
+                <p>That’s me at Blausee. Lately, my real Instagram feed is almost entirely Swiss mountains and lakes. Every time I think I’ve taken enough lake photos, I find another shade of blue.</p>
             </section>
-
-            <SplitPane
-                left={
-                    <Contacts />
-                }
-                right={
-                    <Projects />
-                } />
-
-            <FancyBox onClose={() => console.log('ok, closing')}>
-                <h3>{count.toLocaleString()} Followers</h3>
-                <button onClick={onTellMeMore}>Tell me More</button>
-            </FancyBox>
-
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Magni aperiam quo veniam velit dolor reprehenderit, laudantium consequatur neque numquam labore quae. Accusamus libero perferendis ducimus? Alias unde hic quisquam doloremque.</p>
-            <section className="sample-grid-layout">
-                <header className="full"><h1>Header</h1></header>
-                <main>
-                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Facere repellat nisi optio dignissimos iusto debitis natus accusamus nulla. Voluptatem, consectetur id! Excepturi unde ratione error velit perspiciatis minima similique nemo.</p>
-                </main>
-                <footer className="full"><h1>Footer</h1></footer>
-            </section>
-
-            <hr />
-
-            <section className="grid-container">
-                <article>
-                    <h2>Hello there</h2>
-                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    <img src="/img/sunflowers.jpg" />
-                </article>
-                <article>
-                    <h2>Hello there</h2>
-                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius optio, ea quis quae odio dolores excepturi quod ratione</p>
-                    <img src="/img/sunflowers.jpg" />
-                </article>
-                <article>
-                    <h2>Hello there</h2>
-                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius optio, ea quis quae odio dolores excepturi</p>
-                    <img src="/img/sunflowers.jpg" />
-                </article>
-                <article>
-                    <h2>Hello there</h2>
-                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius optio, ea quis quae odio dolores excepturi quod ratione, cumque voluptatem repudiandae temporibus dolor modi. Corporis debitis molestias at eos corrupti!</p>
-                    <img src="/img/sunflowers.jpg" />
-                </article>
-            </section>
-        </section>
-    )
-}
-
-export function AboutTeam() {
-    return (
-        <section>
-            <h2>Best Team</h2>
-            <ul>
-                <li>Popo Decaprio </li>
-                <li>Jini Baba</li>
-            </ul>
-        </section>
-    )
-}
-
-
-export function AboutVision() {
-    return (
-        <section>
-            <h2>Vision</h2>
-            <ul>
-                <li>Save the day</li>
-                <li>Spread some love</li>
-                <li>Take over the world</li>
-            </ul>
-        </section>
-    )
-}
-
-
-function FancyBox(props) {
-    return <div className="fancy-box">
-        <button style={{ float: 'right' }} onClick={props.onClose}>x</button>
-        {props.children}
-    </div>
-}
-
-function Contacts() {
-    return <section style={{ height: '50vh', backgroundColor: 'pink' }}>
-        <h2>Contacts</h2>
-        <p>Click me</p>
-    </section>
-}
-
-function Projects() {
-    const [projs, setProjs] = useState(['Puki Proj', 'Muki Proj'])
-    const projList = projs.map((proj, idx) => (
-        <article className="proj-preview" key={proj} onClick={(ev) => {
-            ev.stopPropagation()
-            setProjs(projs.filter(p => p !== proj))
-        }}>
-            {proj}
         </article>
-    ))
-    return <section style={{ minHeight: '50vh', backgroundColor: 'lightblue' }}>
-        <h2>Projects</h2>
-        {projList}
-        <button onClick={ev => {
-            ev.stopPropagation()
-            setProjs([...projs, 'Babu Proj' + Date.now() % 100])
-        }}>Add</button>
-    </section>
-}
-
-function SplitPane(props) {
-
-    const [width, setWidth] = useState(30)
-
-    if (false && width === 60) {
-        throw new Error('Projects cannot load')
-    }
-    return (
-        <div className="split-pane" style={{
-            display: 'flex'
-        }}>
-            <div style={{ width: width + '%' }} onClick={() => {
-                if (width + 10 <= 100) setWidth(width + 10)
-            }}>
-                {props.left}
-            </div>
-            <div style={{ flex: 1 }} onClick={() => {
-                if (width > 10) setWidth(width - 10)
-            }}>
-                {props.right}
-            </div>
-        </div>
     )
 }
-
-
