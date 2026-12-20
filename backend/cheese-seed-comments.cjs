@@ -637,10 +637,11 @@ async function main(args) {
     return
   }
 
-  const uri = process.env.MONGO_URL || process.env.MONGODB_URI
+  const { resolveUri } = require('./config/database.cjs')
+  const hasUri = !!(process.env.MONGODB_URI || process.env.MONGO_URL)
   const dbName = process.env.MONGO_DB
-  console.error(JSON.stringify({ event: 'seed.config.check', hasUri: !!uri, dbName: dbName || null, truncate }))
-  if (!uri) throw new Error('Missing MONGO_URL or MONGODB_URI.')
+  console.error(JSON.stringify({ event: 'seed.config.check', hasUri, dbName: dbName || null, truncate }))
+  const uri = resolveUri(process.env)
   if (!dbName) throw new Error('Missing MONGO_DB.')
   if (/^(admin|local|config)$/i.test(dbName)) throw new Error('Reserved MONGO_DB: ' + dbName)
   const refType = process.env.CHEESE_REF_TYPE || 'string'
@@ -649,15 +650,18 @@ async function main(args) {
   const { MongoClient } = await import('mongodb')
   const bcrypt = await loadBcrypt()
   const demoPassword = process.env.CHEESE_SEED_PASSWORD || randomBytes(24).toString('base64url')
-  if (Buffer.byteLength(demoPassword, 'utf8') > 72 || demoPassword.length < 12) {
-    throw new Error('Use a demo password of at least 12 characters and no more than 72 UTF-8 bytes.')
+  console.error(JSON.stringify({ event: 'seed.password.check', minCharacters: 11, maxBytes: 72 }))
+  if (Buffer.byteLength(demoPassword, 'utf8') > 72 || demoPassword.length < 11) {
+    throw new Error('Use a demo password of at least 11 characters and no more than 72 UTF-8 bytes.')
   }
   console.error(JSON.stringify({ event: 'seed.config.accepted', dbName, refType, truncate,
     passwordSource: process.env.CHEESE_SEED_PASSWORD ? 'configured' : 'random' }))
   const passwordHash = await bcrypt.hash(demoPassword, 10)
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 })
   try {
+    console.error(JSON.stringify({ event: 'seed.connect.start', dbName, srv: uri.startsWith('mongodb+srv:') }))
     await client.connect()
+    console.error(JSON.stringify({ event: 'seed.connect.ready', dbName }))
     const counts = await seedMongo(client.db(dbName), {
       passwordHash, refType, truncate, reuseDemo,
       userCollection: process.env.USER_COLLECTION || 'user',

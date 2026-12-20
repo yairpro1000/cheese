@@ -6,10 +6,13 @@
     "type": "module",
     "scripts": {
         "start": "nodemon server.js",
-        "dev": "nodemon server.js",
-        "server:dev": "nodemon server.js",
+        "dev": "nodemon --exec \"node --env-file=.env\" server.js",
+        "dev:atlas": "nodemon --exec \"node --env-file=config/atlas-credentials.env\" server.js",
+        "seed:local": "node --env-file=.env cheese-seed-comments.cjs --write",
+        "seed:atlas": "node --env-file=config/atlas-credentials.env cheese-seed-comments.cjs --write",
+        "server:dev": "npm run dev",
         "server:prod": "set NODE_ENV=production&node server.js",
-        "server:prod:mac": "export NODE_ENV=production && node server.js"
+        "server:prod:mac": "NODE_ENV=production node --env-file-if-exists=config/atlas-credentials.env server.js"
     },
     "author": "Me",
     "license": "ISC",

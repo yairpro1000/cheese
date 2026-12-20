@@ -1,4 +1,8 @@
-export default {
-  dbURL: process.env.MONGO_URL || 'mongodb+srv://theUser:thePass@cluster0-klgzh.mongodb.net/test?retryWrites=true&w=majority',
-  dbName : process.env.DB_NAME || 'cheese'
+import database from './database.cjs'
+
+export default function production(env) {
+    return {
+        dbURL: database.resolveUri(env),
+        dbName: env.DB_NAME || 'cheese'
+    }
 }
