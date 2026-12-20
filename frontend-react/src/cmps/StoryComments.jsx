@@ -1,19 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { loadComments } from '../store/actions/comment.actions'
+import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
+import { loadMoreComments } from '../store/actions/comment.actions'
 import { CommentPreview } from './CommentPreview'
 import { CommentForm } from './CommentForm'
 
 export function StoryComments({ story, inputRef, children }) {
-    const { comments, storyId, loading, error } = useSelector(state => state.commentModule)
+    const { comments, storyId, loading, error, hasMore, nextCursor } = useSelector(state => state.commentModule)
     const [target, setTarget] = useState(null)
     const [expanded, setExpanded] = useState({})
     const [savedId, setSavedId] = useState(null)
     const savedRef = useRef(null)
-    const busy = storyId !== story._id || loading
+    const [scrollRoot, setScrollRoot] = useState(null)
+    const initialLoad = storyId !== story._id || (loading && !nextCursor)
+    const onLoadMore = useCallback(() => loadMoreComments(story._id), [story._id])
+    const sentinelRef = useInfiniteScroll({
+        root: scrollRoot,
+        margin: 150,
+        cursor: nextCursor,
+        onLoadMore,
+        enabled: !!scrollRoot && storyId === story._id && hasMore && !loading && !error
+    })
 
     useEffect(() => {
-        loadComments({ storyId: story._id })
+        loadMoreComments(story._id, true)
     }, [story._id])
 
     useEffect(() => {
@@ -55,11 +65,9 @@ export function StoryComments({ story, inputRef, children }) {
 
     return (
         <>
-            <section className="story-comments">
+            <section className="story-comments" ref={setScrollRoot}>
                 {story.txt && <CommentPreview comment={story} caption />}
-                {busy ? <p>Loading comments…</p>
-                    : error ? <p role="alert">Could not load comments. <button onClick={() => loadComments({ storyId })}>Retry</button></p>
-                    : !roots.length && <p>No comments yet.</p>}
+                {!initialLoad && !error && !roots.length && <p>No comments yet.</p>}
                 <ul>
                     {roots.map(comment => {
                         const id = comment._id
@@ -81,10 +89,13 @@ export function StoryComments({ story, inputRef, children }) {
                         )
                     })}
                 </ul>
+                <div ref={sentinelRef} aria-hidden="true" />
+                {(initialLoad || loading) && <p role="status">Loading comments…</p>}
+                {!initialLoad && error && <p role="alert">Couldn’t load comments. <button onClick={onLoadMore}>Retry</button></p>}
             </section>
             {children}
             <CommentForm key={target?.id || 'root'} storyId={story._id} inputRef={inputRef}
-                target={target} onCancel={() => setTarget(null)} onSaved={onSaved} disabled={busy || error} />
+                target={target} onCancel={() => setTarget(null)} onSaved={onSaved} disabled={initialLoad || (error && !nextCursor)} />
         </>
     )
 }

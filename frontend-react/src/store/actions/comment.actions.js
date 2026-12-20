@@ -1,17 +1,20 @@
 import { commentService } from '../../services/comment'
 import { store } from '../store'
-import { LOAD_COMMENTS, SET_COMMENTS, ADD_COMMENT, UPDATE_COMMENT } from '../reducers/comment.reducer'
+import { LOAD_COMMENTS, SET_COMMENTS, COMMENTS_FAILED, ADD_COMMENT, UPDATE_COMMENT } from '../reducers/comment.reducer'
 
 let requestId = 0
 
-export async function loadComments(filterBy) {
+export async function loadMoreComments(storyId, reset = false) {
+    const current = store.getState().commentModule
+    if (!reset && (current.storyId !== storyId || current.loading || !current.hasMore)) return
+
     const id = ++requestId
-    store.dispatch({ type: LOAD_COMMENTS, storyId: filterBy.storyId })
+    store.dispatch({ type: LOAD_COMMENTS, storyId, reset })
     try {
-        const comments = await commentService.query(filterBy)
-        if (id === requestId) store.dispatch({ type: SET_COMMENTS, comments })
+        const page = await commentService.query({ storyId, limit: 10, cursor: reset ? null : current.nextCursor })
+        if (id === requestId) store.dispatch({ type: SET_COMMENTS, page })
     } catch {
-        if (id === requestId) store.dispatch({ type: SET_COMMENTS, comments: [], error: true })
+        if (id === requestId) store.dispatch({ type: COMMENTS_FAILED })
     }
 }
 
