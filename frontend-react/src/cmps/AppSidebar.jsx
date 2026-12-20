@@ -53,8 +53,14 @@ export function AppSidebar({ onCreate }) {
 
             <nav className="sidebar-nav">
                 <NavLink to="/" className="home-btn">
-                    <House />
-                    <span>Home</span>
+                    {({ isActive }) => <>
+                        {isActive ? (
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 11a4 4 0 0 1 1.3-3L10 1.6a3 3 0 0 1 4 0L21.7 8a4 4 0 0 1 1.3 3v9a3 3 0 0 1-3 3h-4a1 1 0 0 1-1-1v-7a3 3 0 0 0-6 0v7a1 1 0 0 1-1 1H4a3 3 0 0 1-3-3Z" />
+                            </svg>
+                        ) : <House />}
+                        <span>Home</span>
+                    </>}
                 </NavLink>
 
                 <button className="reels-btn" disabled>
