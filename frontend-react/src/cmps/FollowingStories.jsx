@@ -30,7 +30,8 @@ export function FollowingStories() {
     return (
         <nav className="following-stories" aria-label="People you follow">
             <Swiper modules={[FreeMode, Navigation]} slidesPerView="auto" spaceBetween={10}
-                freeMode navigation watchOverflow>
+                breakpoints={{ 768: { slidesPerView: 6, spaceBetween: 16 } }}
+                freeMode={{ enabled: true, sticky: true }} navigation watchOverflow>
                 {following.map(({ _id, username, fullname, imgUrl }) => (
                     <SwiperSlide key={_id}>
                         <Link to={`/user/${_id}`} title={fullname || username}>
