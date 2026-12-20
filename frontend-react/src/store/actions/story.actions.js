@@ -1,14 +1,20 @@
 import { storyService } from '../../services/story'
 import { store } from '../store'
-import { ADD_STORY, REMOVE_STORY, SET_STORIES, SET_STORY, UPDATE_STORY, ADD_STORY_MSG } from '../reducers/story.reducer'
+import { ADD_STORY, REMOVE_STORY, LOAD_STORIES, SET_STORIES, STORIES_FAILED, SET_STORY, UPDATE_STORY, ADD_STORY_MSG } from '../reducers/story.reducer'
 
-export async function loadStories(filterBy) {
+let requestId = 0
+
+export async function loadMoreStories(reset = false) {
+    const { loading, nextCursor, hasMore } = store.getState().storyModule
+    if (!reset && (loading || !hasMore)) return
+
+    const id = ++requestId
+    store.dispatch({ type: LOAD_STORIES, reset })
     try {
-        const stories = await storyService.query(filterBy)
-        store.dispatch(getCmdSetStories(stories))
-    } catch (err) {
-        console.log('Cannot load stories', err)
-        throw err
+        const page = await storyService.query({ limit: 5, cursor: reset ? null : nextCursor })
+        if (id === requestId) store.dispatch({ type: SET_STORIES, page })
+    } catch {
+        if (id === requestId) store.dispatch({ type: STORIES_FAILED })
     }
 }
 
@@ -91,12 +97,6 @@ export async function removeStoryLike(storyId) {
 }
 
 // Command Creators:
-function getCmdSetStories(stories) {
-    return {
-        type: SET_STORIES,
-        stories
-    }
-}
 function getCmdSetStory(story) {
     return {
         type: SET_STORY,
@@ -130,7 +130,7 @@ function getCmdAddStoryMsg(msg) {
 
 // unitTestActions()
 async function unitTestActions() {
-    await loadStories()
+    await loadMoreStories(true)
     await addStory(storieservice.getEmptyStory())
     await updateStory({
         _id: 'm1oC7',

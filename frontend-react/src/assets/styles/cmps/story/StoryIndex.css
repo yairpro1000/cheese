@@ -73,3 +73,15 @@
     .following-stories .swiper-slide { width: 70px; }
     .story-ring { --ring-size: 68px; }
 }
+
+.story-feed > p {
+    text-align: center;
+    color: var(--clr-text-secondary);
+    padding: 20px 0;
+}
+
+:is(.story-feed, .story-comments) > [role="alert"] button {
+    color: var(--clr-text);
+    font-weight: 600;
+    text-decoration: underline;
+}

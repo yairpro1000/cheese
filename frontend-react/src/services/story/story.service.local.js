@@ -17,6 +17,12 @@ window.cs = storyService
 
 async function query(filterBy = { txt: '', minSpeed: 0 }) {
     var storys = await storageService.query(STORAGE_KEY)
+    if (filterBy.limit) {
+        const { cursor, limit } = filterBy
+        const start = cursor ? storys.findIndex(item => item._id === cursor) + 1 : 0
+        const items = storys.slice(start, start + limit)
+        return { items, nextCursor: start + limit < storys.length ? items.at(-1)._id : null }
+    }
     const { txt, minSpeed, sortField, sortDir } = filterBy
 
     if (txt) {

@@ -1,5 +1,8 @@
+import { initialPage, mergePage } from '../pagination'
 import { ADD_COMMENT } from './comment.reducer'
 
+export const LOAD_STORIES = 'LOAD_STORIES'
+export const STORIES_FAILED = 'STORIES_FAILED'
 export const SET_STORIES = 'SET_STORIES'
 export const SET_STORY = 'SET_STORY'
 export const REMOVE_STORY = 'REMOVE_STORY'
@@ -8,6 +11,7 @@ export const UPDATE_STORY = 'UPDATE_STORY'
 export const ADD_STORY_MSG = 'ADD_STORY_MSG'
 
 const initialState = {
+    ...initialPage,
     stories: [],
     story: null
 }
@@ -16,9 +20,16 @@ export function storyReducer(state = initialState, action) {
     var newState = state
     var stories
     switch (action.type) {
-        case SET_STORIES:
-            newState = { ...state, stories: action.stories }
-            break
+        case LOAD_STORIES:
+            return action.reset
+                ? { ...state, ...initialPage, stories: [], loading: true }
+                : { ...state, loading: true, error: false }
+        case SET_STORIES: {
+            const { items, ...page } = mergePage(state.stories, action.page)
+            return { ...state, ...page, stories: items }
+        }
+        case STORIES_FAILED:
+            return { ...state, loading: false, error: true }
         case SET_STORY:
             newState = { ...state, story: action.story }
             break
@@ -72,7 +83,7 @@ function unitTestReducer() {
     const story1 = { _id: 'b101', vendor: 'Story ' + parseInt('' + Math.random() * 10), speed: 12, owner: null, msgs: [] }
     const story2 = { _id: 'b102', vendor: 'Story ' + parseInt('' + Math.random() * 10), speed: 13, owner: null, msgs: [] }
 
-    state = storyReducer(state, { type: SET_STORIES, stories: [story1] })
+    state = storyReducer(state, { type: SET_STORIES, page: { items: [story1], nextCursor: null } })
     console.log('After SET_STORIES:', state)
 
     state = storyReducer(state, { type: ADD_STORY, story: story2 })
